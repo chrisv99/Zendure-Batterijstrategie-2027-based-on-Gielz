@@ -2,7 +2,7 @@
 
 Een slimme laad- en ontlaadstrategie voor Zendure-thuisbatterijen in Home Assistant, gebouwd op het Zendure-pakket van Gielz. De strategie werkt met de entiteiten van dat pakket (`zendure_2400_ac_…`). De strategie kijkt naar de dynamische stroomprijzen van vandaag en morgen, de zonvoorspelling en je eigen verbruikspatroon. Daarmee kiest hij per kwartier (of per blok) wat de batterij het beste kan doen, en zet de Gielz-modus daarop.
 
-Versie: 0.1 (18 november 2026). Wijzigingen staan in [CHANGELOG.md](CHANGELOG.md).
+Versie: 0.2 (26 november 2026). Wijzigingen staan in [CHANGELOG.md](CHANGELOG.md).
 
 ![Dashboard: status en de grafiek met prijs, plan en verwachte batterijstand voor vandaag en morgen](screens/planning-status-grafiek.png)
 
@@ -24,6 +24,9 @@ optionelemodules/
   reeks-en-fasebeperking/
     batterijstrategie_reeks.yaml         eigen vermogensplafonds, reeksvermogen en fasebeperking
     automatisering_vermogen.yaml         stuurt het laad- en ontlaadvermogen (hoort bij het bestand hierboven)
+  apart-apparaat/
+    batterijstrategie_apparaat.yaml      meet één apparaat apart, met knoppen om het vandaag en morgen mee te nemen
+    automatisering_apparaat_dagwissel.yaml  zet om middernacht 'vandaag' op de stand van 'morgen'
 ```
 
 Het dashboard is nodig omdat je daar de instellingen invult en het blok Controle laat zien of alles klopt. De optionele mappen staan beschreven onder [Optionele modules](#optionele-modules).
@@ -254,6 +257,44 @@ Voor wie eigen vermogensplafonds wil, met een lager vermogen bij langere reeksen
 
 **Verwijderen:** haal `batterijstrategie_reeks.yaml` weg, herlaad alle YAML en verwijder de automatisering *vermogen*. De planner rekent dan weer met het vermogen van Gielz.
 
+### Apart apparaat
+
+Map: [`optionelemodules/apart-apparaat/`](optionelemodules/apart-apparaat)
+
+Voor een groot apparaat met een eigen energiemeter dat niet het hele jaar draait, zoals de airco. Het verbruik ervan wordt apart geleerd, en met een knop bepaal je of de planner ermee rekent.
+
+**Wat het toevoegt**
+- **Apparaat-bron:** de energiemeter van het apparaat (meterstand in Wh, kWh of MWh) en een naam.
+- **Apparaat meenemen vandaag** (`input_boolean.strategie_apparaat_meenemen`) en **Apparaat meenemen morgen** (`input_boolean.strategie_apparaat_meenemen_morgen`): twee knoppen op het tabblad Instellingen onder *Apart apparaat*.
+- **De automatisering *apparaat dagwissel*:** zet om middernacht Apparaat vandaag op de stand van Apparaat morgen.
+- **Apparaatprofiel** (`input_text.strategie_apparaat_profiel_per_uur`): het geleerde verbruik van het apparaat per uur.
+
+**Installeren**
+1. Zet `batterijstrategie_apparaat.yaml` uit deze map naast `batterijstrategie.yaml` in `/config/packages/` en vul de meter in. Bijvoorbeeld:
+
+   ```yaml
+           attributes:
+             energie: sensor.airco_energie
+             naam: "Airco"
+   ```
+2. Herlaad **Alle YAML-configuratie** en voeg `automatisering_apparaat_dagwissel.yaml` uit deze map toe.
+3. Zet op het tabblad Instellingen de knoppen voor vandaag en morgen aan als het apparaat gebruikt wordt. Na installatie staan ze uit.
+
+Gebruik de nieuwste `automatisering_verbruik_meten.yaml` en `batterijstrategie_dashboard.yaml`: die herkennen de module.
+
+**Hoe het werkt**
+- **Module herkend:** zodra `input_text.strategie_apparaat_meting` bestaat en de meter is ingevuld, leert het gewone verbruiksprofiel het huisverbruik *zonder* het apparaat. Dat gebeurt altijd, ook als de knop uit staat.
+- **Per dag:** de planner telt het apparaatprofiel op bij de kwartieren van vandaag als *vandaag* aan staat, en bij die van morgen als *morgen* aan staat. Zo kun je bijvoorbeeld vandaag met de airco rekenen en morgen niet.
+- **Middernacht:** de automatisering *apparaat dagwissel* zet *vandaag* op de stand van *morgen*. *Morgen* blijft staan, dus zonder ingrijpen is elke volgende dag hetzelfde.
+- **Bijleren:** het apparaatprofiel leert alleen bij (met hetzelfde leertempo) als *vandaag* aan staat. Staat hij uit, dan blijft het profiel staan zoals het was.
+- **Leeg apparaatprofiel:** telt als 0 en wordt bij het eerste gemeten kwartier (met *vandaag* aan) helemaal gevuld.
+- **Apparaatmeting ontbreekt** (meter even weg, of teruggesprongen): dat kwartier leert geen van beide profielen bij, zodat het apparaatverbruik niet in het gewone profiel terechtkomt.
+- **Kosten bijhouden** blijft met het hele huisverbruik rekenen.
+
+> **Bestaand profiel:** je huidige verbruiksprofiel bevat het apparaat nog. Dat leert het er vanzelf uit, met het ingestelde leertempo. Wil je dat sneller, verlaag dan de uren waarin het apparaat veel draaide met de hand.
+
+**Verwijderen:** haal `batterijstrategie_apparaat.yaml` weg, herlaad alle YAML en verwijder de automatisering *apparaat dagwissel*. Het gewone profiel leert dan weer het hele huisverbruik.
+
 ### Zonbonus
 
 Sommige leveranciers geven overdag, bij een positieve prijs, een extra percentage op teruglevering. Zet **Zonbonus terugleveren** aan en vul het percentage in. Daarvoor is de integratie **Zon** (`sun.sun`) nodig, voor zonsopkomst en -ondergang. Ontbreekt die integratie terwijl de zonbonus aan staat, dan meldt het blok Controle dat in rood. Bij een nieuwe installatie staat de zonbonus uit.
@@ -280,6 +321,9 @@ Rekent je leverancier af per uur in plaats van per kwartier? Zet dan **Uurprijze
 | `input_boolean.strategie_actief` | Hoofdschakelaar |
 | `input_text.strategie_verbruiksprofiel_per_uur` | Geleerd verbruik per uur (24 waarden in W) |
 | `input_text.strategie_kwartiermeting` | Laatste kwartiermeting |
+| `input_boolean.strategie_apparaat_meenemen`, `…_meenemen_morgen` | Apparaat meenemen vandaag en morgen (Apart apparaat) |
+| `input_text.strategie_apparaat_profiel_per_uur` | Geleerd verbruik van het apparaat per uur (Apart apparaat) |
+| `input_text.strategie_apparaat_meting` | Laatste meterstand van het apparaat (Apart apparaat) |
 | `input_text.strategie_werkelijk_vandaag`, `…_dag_1` t/m `…_dag_4` | Werkelijke tellers (Kosten bijhouden) |
 
 ---

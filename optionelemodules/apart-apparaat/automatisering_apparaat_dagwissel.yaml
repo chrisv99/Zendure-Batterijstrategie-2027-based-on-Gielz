@@ -1,0 +1,23 @@
+# Zendure Strategie - apparaat dagwissel
+# Hoort bij de module Apart apparaat (batterijstrategie_apparaat.yaml).
+# Toevoegen: Instellingen > Automatiseringen > Automatisering maken > Nieuwe
+# automatisering > ⋮ > Bewerken in YAML, alles vervangen door dit bestand en opslaan.
+alias: Zendure Strategie - apparaat dagwissel
+description: Batterijstrategie versie 2026-11-26.1. Hoort bij de module Apart apparaat. Om middernacht neemt Apparaat vandaag (input_boolean.strategie_apparaat_meenemen) de stand over van Apparaat morgen (input_boolean.strategie_apparaat_meenemen_morgen). Apparaat morgen blijft staan, zodat de dag erna standaard hetzelfde is.
+triggers:
+- trigger: time
+  at: '00:00:00'
+actions:
+- if:
+  - condition: state
+    entity_id: input_boolean.strategie_apparaat_meenemen_morgen
+    state: 'on'
+  then:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.strategie_apparaat_meenemen
+  else:
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.strategie_apparaat_meenemen
+mode: single

@@ -3,13 +3,14 @@
 # Toevoegen: Instellingen > Automatiseringen > Automatisering maken > Nieuwe
 # automatisering > ⋮ > Bewerken in YAML, alles vervangen door dit bestand en opslaan.
 alias: Zendure Strategie - verbruik meten en bijleren
-description: Batterijstrategie versie 2026-11-16.1. Nodig. Meet elk kwartier de meterstanden (zonne-opbrengst, Zendure in en uit, afname en teruglevering van het net, uit sensor.strategie_bronnen), berekent één keer de verschillen, de zonne-opwek en het huisverbruik van dat kwartier en zet die in input_text.strategie_kwartiermeting (tijd;meterstanden;verschillen;zon;huis). Met het huisverbruik schuift het verbruiksprofiel (input_text.strategie_verbruiksprofiel_per_uur) voor dat uur een stukje richting de meting, met het leertempo uit input_number.strategie_profiel_leertempo (0 = niet leren); een leeg profiel (nieuwe installatie) wordt bij de eerste meting helemaal gevuld. Zonne-opwek per kwartier is minstens teruglevering + batterijlading - import - ontlading (vangt een trage of terugspringende zonne-opbrengstmeter op). Ontbreekt een meterstand, dan wordt het kwartier niet bijgewerkt en telt de volgende meting het hele tijdvak, tot een uur. Is de vorige meting meer dan een uur oud (Home Assistant lang uit, automatisering stilgevallen), dan krijgt de meting geen verschillen; de kosten van dat gat worden niet geschat en tellen niet mee in één kwartier of op de verkeerde dag, en de volgende meting begint weer vanaf de nieuwe stand. Verschillen, zon en huis worden afgerond op 6 decimalen. Bijleren gebeurt alleen als de vorige meting minder dan 20 minuten oud is. De optionele automatisering Werkelijke kosten bijhouden gebruikt deze meting. Springt een meterstand van de Zendure of de P1-meter meer dan 50 Wh terug of meer dan 10 kWh in één kwartier vooruit, dan telt dat kwartier niet mee (geen verschillen in de meting, niet bijleren) en begint de volgende meting weer vanaf de nieuwe stand. Bij de zonnemeter telt een terugsprong als 0 en een sprong van meer dan 10 kWh ook als 0; de zon volgt dan uit de netbalans en de rest van het kwartier blijft geldig.
+description: Batterijstrategie versie 2026-11-26.1. Nodig. Meet elk kwartier de meterstanden (zonne-opbrengst, Zendure in en uit, afname en teruglevering van het net, uit sensor.strategie_bronnen), berekent één keer de verschillen, de zonne-opwek en het huisverbruik van dat kwartier en zet die in input_text.strategie_kwartiermeting (tijd;meterstanden;verschillen;zon;huis). Met het huisverbruik schuift het verbruiksprofiel (input_text.strategie_verbruiksprofiel_per_uur) voor dat uur een stukje richting de meting, met het leertempo uit input_number.strategie_profiel_leertempo (0 = niet leren); een leeg profiel (nieuwe installatie) wordt bij de eerste meting helemaal gevuld. Zonne-opwek per kwartier is minstens teruglevering + batterijlading - import - ontlading (vangt een trage of terugspringende zonne-opbrengstmeter op). Ontbreekt een meterstand, dan wordt het kwartier niet bijgewerkt en telt de volgende meting het hele tijdvak, tot een uur. Is de vorige meting meer dan een uur oud (Home Assistant lang uit, automatisering stilgevallen), dan krijgt de meting geen verschillen; de kosten van dat gat worden niet geschat en tellen niet mee in één kwartier of op de verkeerde dag, en de volgende meting begint weer vanaf de nieuwe stand. Verschillen, zon en huis worden afgerond op 6 decimalen. Bijleren gebeurt alleen als de vorige meting minder dan 20 minuten oud is. De optionele automatisering Werkelijke kosten bijhouden gebruikt deze meting. Met de optionele module Apart apparaat (batterijstrategie_apparaat.yaml, meter ingevuld in sensor.strategie_bronnen_apparaat) wordt ook de meterstand van het apparaat opgeslagen (input_text.strategie_apparaat_meting, zelfde tijd als de kwartiermeting); het gewone profiel leert dan het huisverbruik zonder het apparaat, en het apparaatprofiel (input_text.strategie_apparaat_profiel_per_uur) leert het apparaatverbruik, alleen als input_boolean.strategie_apparaat_meenemen aan staat. Ontbreekt de apparaatmeting van een kwartier, dan leert het gewone profiel dat kwartier niet bij. De kwartiermeting zelf (en dus Kosten bijhouden) blijft het hele huisverbruik bevatten. Springt een meterstand van de Zendure of de P1-meter meer dan 50 Wh terug of meer dan 10 kWh in één kwartier vooruit, dan telt dat kwartier niet mee (geen verschillen in de meting, niet bijleren) en begint de volgende meting weer vanaf de nieuwe stand. Bij de zonnemeter telt een terugsprong als 0 en een sprong van meer dan 10 kWh ook als 0; de zon volgt dan uit de netbalans en de rest van het kwartier blijft geldig.
 triggers:
 - minutes: /15
   trigger: time_pattern
 actions:
 - alias: Vorige meting en bronnen
   variables:
+    ts: '{{ now().timestamp() | int }}'
     oud: '{{ states(''input_text.strategie_kwartiermeting'') }}'
     bron_zon: '{{ state_attr(''sensor.strategie_bronnen'', ''zon_opbrengst'') or '''' }}'
     bron_afname: '{{ state_attr(''sensor.strategie_bronnen'', ''net_verbruik'') or '''' }}'
@@ -25,6 +26,18 @@ actions:
     zon: '{{ ([d[0], d[4] + d[2] - d[3] - d[1]] | max) | round(6) }}'
 - variables:
     huis: '{{ ([zon + d[3] - d[4] + d[1] - d[2], 0] | max) | round(6) }}'
+- alias: Apart apparaat (optionele module, alleen als batterijstrategie_apparaat.yaml er staat en de meter is ingevuld)
+  variables:
+    app_bron: '{{ state_attr(''sensor.strategie_bronnen_apparaat'', ''energie'') or '''' }}'
+- variables:
+    app: '{{ states.input_text.strategie_apparaat_meting is not none and app_bron != '''' }}'
+- variables:
+    app_rd: '{% set k = {''Wh'': 0.001, ''kWh'': 1, ''MWh'': 1000}.get(state_attr(app_bron, ''unit_of_measurement'')) %}{{ ((states(app_bron) | float) * k) if (app and k is not none and is_number(states(app_bron))) else -1 }}'
+    app_p: '{% set p = states(''input_text.strategie_apparaat_meting'').split('';'') if app else [] %}{{ [p[0] | int(0), p[1] | float] if (p | length) == 2 and is_number(p[0]) and is_number(p[1]) else [] }}'
+- variables:
+    app_d: '{# Verbruik van het apparaat in dit kwartier (kWh). Alleen als de vorige apparaatstand bij dezelfde kwartiermeting hoort (zelfde tijd), anders klopt het tijdvak niet met huis. Terugsprong van meer dan 50 Wh of meer dan 10 kWh vooruit: geen meting #}{{ (([app_rd - app_p[1], 0] | max) | round(6)) if (app_rd >= 0 and (app_p | length) == 2 and app_p[0] == prev_ts and app_rd >= app_p[1] - 0.05 and app_rd - app_p[1] <= 10) else none }}'
+- variables:
+    huis_basis: '{# Huisverbruik zonder het apparaat, voor het gewone verbruiksprofiel. Zonder module gelijk aan huis #}{{ (([huis - app_d, 0] | max) | round(6)) if app_d is number else huis }}'
 - alias: 'Meterstanden ontbreken: kwartier overslaan'
   if:
   - condition: template
@@ -36,7 +49,17 @@ actions:
   target:
     entity_id: input_text.strategie_kwartiermeting
   data:
-    value: '{{ now().timestamp() | int ~ '';'' ~ (rd | map(''round'', 3) | join('','')) ~ '';'' ~ ((d | map(''round'', 6) | join('','')) if ((prev | length) == 5 and not sprong and prev_ts is number and (now().timestamp() - prev_ts) < 3900) else '''') ~ '';'' ~ (zon | round(6)) ~ '';'' ~ (huis | round(6)) }}'
+    value: '{{ ts ~ '';'' ~ (rd | map(''round'', 3) | join('','')) ~ '';'' ~ ((d | map(''round'', 6) | join('','')) if ((prev | length) == 5 and not sprong and prev_ts is number and (now().timestamp() - prev_ts) < 3900) else '''') ~ '';'' ~ (zon | round(6)) ~ '';'' ~ (huis | round(6)) }}'
+- alias: Apart apparaat - meterstand van dit kwartier opslaan (zelfde tijd als de kwartiermeting)
+  if:
+  - condition: template
+    value_template: '{{ app }}'
+  then:
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.strategie_apparaat_meting
+    data:
+      value: '{{ ts ~ '';'' ~ ((app_rd | round(6)) if app_rd >= 0 else '''') }}'
 - alias: 'Meterstand gesprongen: melden'
   if:
   - condition: template
@@ -49,21 +72,41 @@ actions:
 - alias: Verbruiksprofiel nog leeg (nieuwe installatie) - alle uren vullen met het gemeten huisverbruik van dit kwartier
   if:
   - condition: template
-    value_template: '{{ states(''input_text.strategie_verbruiksprofiel_per_uur'') in ['''', ''unknown''] and (prev | length) == 5 and not sprong and (prev_ts is number and (now().timestamp() - prev_ts) < 1200) }}'
+    value_template: '{{ states(''input_text.strategie_verbruiksprofiel_per_uur'') in ['''', ''unknown''] and (prev | length) == 5 and not sprong and (prev_ts is number and (now().timestamp() - prev_ts) < 1200) and (not app or app_d is number) }}'
   then:
   - action: input_text.set_value
     data:
-      value: '{{ ([([huis * 4000, 10000] | min) | round(1)] * 24) | join('','') }}'
+      value: '{{ ([([huis_basis * 4000, 10000] | min) | round(1)] * 24) | join('','') }}'
     target:
       entity_id: input_text.strategie_verbruiksprofiel_per_uur
 - alias: Verbruiksprofiel bijleren met het gemeten huisverbruik van dit kwartier
   if:
   - condition: template
-    value_template: '{% set prof = states(''input_text.strategie_verbruiksprofiel_per_uur'').split('','') %}{{ (prev | length) == 5 and not sprong and (prof | length) == 24 and is_number(states(''input_number.strategie_profiel_leertempo'')) and (states(''input_number.strategie_profiel_leertempo'') | float) > 0 and (prev_ts is number and (now().timestamp() - prev_ts) < 1200) }}'
+    value_template: '{% set prof = states(''input_text.strategie_verbruiksprofiel_per_uur'').split('','') %}{{ (prev | length) == 5 and not sprong and (prof | length) == 24 and is_number(states(''input_number.strategie_profiel_leertempo'')) and (states(''input_number.strategie_profiel_leertempo'') | float) > 0 and (prev_ts is number and (now().timestamp() - prev_ts) < 1200) and (not app or app_d is number) }}'
   then:
   - action: input_text.set_value
     data:
-      value: '{% set prof = states(''input_text.strategie_verbruiksprofiel_per_uur'').split('','') | map(''float'', 0) | list %}{% set w = [huis * 4000, 10000] | min %}{% set h = (now().timestamp() - 450) | timestamp_custom(''%H'') | int %}{% set r = states(''input_number.strategie_profiel_leertempo'') | float / 100 %}{% set aq = 1 - (1 - r) ** 0.25 %}{% set ns = namespace(o=[]) %}{% for i in range(24) %}{% set ns.o = ns.o + [(((1 - aq) * prof[i] + aq * w) | round(1)) if i == h else (prof[i] | round(1))] %}{% endfor %}{{ ns.o | join('','') }}'
+      value: '{% set prof = states(''input_text.strategie_verbruiksprofiel_per_uur'').split('','') | map(''float'', 0) | list %}{% set w = [huis_basis * 4000, 10000] | min %}{% set h = (now().timestamp() - 450) | timestamp_custom(''%H'') | int %}{% set r = states(''input_number.strategie_profiel_leertempo'') | float / 100 %}{% set aq = 1 - (1 - r) ** 0.25 %}{% set ns = namespace(o=[]) %}{% for i in range(24) %}{% set ns.o = ns.o + [(((1 - aq) * prof[i] + aq * w) | round(1)) if i == h else (prof[i] | round(1))] %}{% endfor %}{{ ns.o | join('','') }}'
     target:
       entity_id: input_text.strategie_verbruiksprofiel_per_uur
+- alias: Apart apparaat - profiel nog leeg, alle uren vullen met het gemeten apparaatverbruik (alleen als Apparaat meenemen aan staat)
+  if:
+  - condition: template
+    value_template: '{{ app and app_d is number and is_state(''input_boolean.strategie_apparaat_meenemen'', ''on'') and states(''input_text.strategie_apparaat_profiel_per_uur'') in ['''', ''unknown''] and (prev | length) == 5 and not sprong and (prev_ts is number and (now().timestamp() - prev_ts) < 1200) }}'
+  then:
+  - action: input_text.set_value
+    data:
+      value: '{{ ([([app_d * 4000, 10000] | min) | round(1)] * 24) | join('','') }}'
+    target:
+      entity_id: input_text.strategie_apparaat_profiel_per_uur
+- alias: Apart apparaat - profiel bijleren met het gemeten apparaatverbruik (alleen als Apparaat meenemen aan staat)
+  if:
+  - condition: template
+    value_template: '{% set prof = states(''input_text.strategie_apparaat_profiel_per_uur'').split('','') %}{{ app and app_d is number and is_state(''input_boolean.strategie_apparaat_meenemen'', ''on'') and (prof | select(''is_number'') | list | length) == 24 and (prof | length) == 24 and (prev | length) == 5 and not sprong and is_number(states(''input_number.strategie_profiel_leertempo'')) and (states(''input_number.strategie_profiel_leertempo'') | float) > 0 and (prev_ts is number and (now().timestamp() - prev_ts) < 1200) }}'
+  then:
+  - action: input_text.set_value
+    data:
+      value: '{% set prof = states(''input_text.strategie_apparaat_profiel_per_uur'').split('','') | map(''float'', 0) | list %}{% set w = [app_d * 4000, 10000] | min %}{% set h = (now().timestamp() - 450) | timestamp_custom(''%H'') | int %}{% set r = states(''input_number.strategie_profiel_leertempo'') | float / 100 %}{% set aq = 1 - (1 - r) ** 0.25 %}{% set ns = namespace(o=[]) %}{% for i in range(24) %}{% set ns.o = ns.o + [(((1 - aq) * prof[i] + aq * w) | round(1)) if i == h else (prof[i] | round(1))] %}{% endfor %}{{ ns.o | join('','') }}'
+    target:
+      entity_id: input_text.strategie_apparaat_profiel_per_uur
 mode: single

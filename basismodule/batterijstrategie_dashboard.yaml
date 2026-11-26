@@ -507,6 +507,7 @@ views:
         {% set prof = states('input_text.strategie_verbruiksprofiel_per_uur') %}
         {% if prof in ['', 'unknown'] %}{% set ns.let = ns.let + ['Verbruiksprofiel: nog leeg; wordt bij het eerste gemeten kwartier automatisch gevuld'] %}{% elif (prof.split(',') | select('is_number') | list | length) != 24 %}{% set ns.fout = ns.fout + ['Verbruiksprofiel: moet 24 getallen bevatten, gescheiden door komma’s'] %}{% endif %}
         {% if states('input_number.strategie_profiel_leertempo') | float(0) == 0 %}{% set ns.let = ns.let + ['Leertempo verbruiksprofiel staat op 0: het profiel leert niet bij'] %}{% endif %}
+        {% set ba = 'sensor.strategie_bronnen_apparaat' %}{% if states.input_text.strategie_apparaat_meting is none %}{% set ns.ok = ns.ok + ['Apart apparaat: niet geïnstalleerd (optioneel); het verbruiksprofiel leert het hele huisverbruik, inclusief bijvoorbeeld de airco'] %}{% elif not has_value(ba) %}{% set ns.fout = ns.fout + ['Apart apparaat: het apparaat-bronnenblok (sensor.strategie_bronnen_apparaat) ontbreekt: staat batterijstrategie_apparaat.yaml in /config/packages en is de YAML herladen?'] %}{% else %}{% set ae = state_attr(ba, 'energie') or '' %}{% set an = state_attr(ba, 'naam') or 'apparaat' %}{% set ap = states('input_text.strategie_apparaat_profiel_per_uur') %}{% if ae == '' %}{% set ns.let = ns.let + ['Apart apparaat: geen meter ingevuld in batterijstrategie_apparaat.yaml (sensor.strategie_bronnen_apparaat); de module staat stil, de knoppen vandaag en morgen doen niets en het verbruiksprofiel leert het hele huisverbruik'] %}{% elif not has_value(ae) %}{% set ns.fout = ns.fout + ['Apart apparaat: meter ' ~ ae ~ ' bestaat niet of is niet beschikbaar'] %}{% elif state_attr(ae, 'unit_of_measurement') not in ['Wh', 'kWh', 'MWh'] %}{% set ns.fout = ns.fout + ['Apart apparaat: meter ' ~ ae ~ ' heeft eenheid ' ~ (state_attr(ae, 'unit_of_measurement') or 'geen') ~ '; gebruik een meterstand in Wh, kWh of MWh'] %}{% elif states.input_boolean.strategie_apparaat_meenemen_morgen is none %}{% set ns.fout = ns.fout + ['Apart apparaat: de schakelaar Apparaat morgen ontbreekt: staat de nieuwste batterijstrategie_apparaat.yaml in /config/packages en is de YAML herladen?'] %}{% elif (is_state('input_boolean.strategie_apparaat_meenemen', 'on') or is_state('input_boolean.strategie_apparaat_meenemen_morgen', 'on')) and ap not in ['', 'unknown'] and (ap.split(',') | select('is_number') | list | length) != 24 %}{% set ns.fout = ns.fout + ['Apparaatprofiel: moet 24 getallen bevatten, gescheiden door komma’s (of leeg)'] %}{% else %}{% set ns.ok = ns.ok + ['Apart apparaat (' ~ an ~ '): vandaag ' ~ ('mee' if is_state('input_boolean.strategie_apparaat_meenemen', 'on') else 'niet mee') ~ ', morgen ' ~ ('mee' if is_state('input_boolean.strategie_apparaat_meenemen_morgen', 'on') else 'niet mee') ~ (' (profiel nog leeg, wordt bij het eerste gemeten kwartier gevuld)' if ap in ['', 'unknown'] else '')] %}{% endif %}{% set dw = 'automation.zendure_strategie_apparaat_dagwissel' %}{% if states[dw] is none %}{% set ns.fout = ns.fout + ['Automatisering apparaat dagwissel: ontbreekt (voeg automatisering_apparaat_dagwissel.yaml toe)'] %}{% elif not is_state(dw, 'on') %}{% set ns.fout = ns.fout + ['Automatisering apparaat dagwissel: staat uit'] %}{% endif %}{% endif %}
         {% for e, naam in [['input_number.strategie_btw', 'BTW'], ['input_number.strategie_energiebelasting', 'Energiebelasting'], ['input_number.strategie_opslag_leverancier', 'Opslag leverancier']] %}{% if states(e) | float(0) == 0 %}{% set ns.let = ns.let + [naam ~ ' staat op 0: klopt dat?'] %}{% endif %}{% endfor %}
         {% for e, naam in ([['input_number.strategie_laadvermogen_planning', 'Laadvermogen los kwartier'], ['input_number.strategie_ontlaadvermogen_planning', 'Ontlaadvermogen los kwartier'], ['input_number.strategie_vermogen_bij_reeks', 'Vermogen bij reeks']] if mr else [['input_number.zendure_2400_ac_max_oplaadvermogen', 'Max. oplaadvermogen (Gielz)'], ['input_number.zendure_2400_ac_max_ontlaadvermogen', 'Max. ontlaadvermogen (Gielz)']]) %}{% if states(e) | float(0) <= state_attr(e, 'min') | float(0) %}{% set ns.let = ns.let + [naam ~ ' staat op het minimum (' ~ states(e) | int(0) ~ ' W): klopt dat?'] %}{% endif %}{% endfor %}
         {% for e, naam in [['input_number.strategie_rendement_laden', 'Rendement laden'], ['input_number.strategie_rendement_ontladen', 'Rendement ontladen']] %}{% if states(e) | float(0) <= state_attr(e, 'min') | float(0) %}{% set ns.let = ns.let + [naam ~ ' staat op het minimum (' ~ states(e) ~ '%): klopt dat?'] %}{% endif %}{% endfor %}
@@ -581,6 +582,23 @@ views:
       - entity: input_number.strategie_profiel_leertempo
         name: Leertempo verbruiksprofiel (0 = niet bijleren, bv. tijdens vakantie)
       type: entities
+    - heading: Apart apparaat
+      icon: mdi:power-plug-outline
+      type: heading
+      visibility:
+      - condition: template
+        value_template: '{{ states.input_text.strategie_apparaat_meting is not none }}'
+    - entities:
+      - entity: input_boolean.strategie_apparaat_meenemen
+        name: Apparaat meenemen vandaag (alleen met meter ingevuld in batterijstrategie_apparaat.yaml)
+      - entity: input_boolean.strategie_apparaat_meenemen_morgen
+        name: Apparaat meenemen morgen (wordt om 0:00 vandaag; alleen met meter ingevuld)
+      - entity: input_text.strategie_apparaat_profiel_per_uur
+        name: Apparaatprofiel per uur (W, uur 0 t/m 23, komma-gescheiden)
+      type: entities
+      visibility:
+      - condition: template
+        value_template: '{{ states.input_text.strategie_apparaat_meting is not none }}'
     type: grid
   title: Instellingen
   type: sections

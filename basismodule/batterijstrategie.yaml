@@ -32,6 +32,12 @@
 # een bewuste aan/uit-keuze, geen terugvalwaarde: de planner kijkt of
 # input_number.strategie_vermogen_bij_reeks bestaat.
 #
+# MODULE APART APPARAAT (optioneel): staat ook batterijstrategie_apparaat.yaml
+# in /config/packages, dan leert het verbruiksprofiel het huisverbruik zonder
+# dat apparaat en telt de planner het apparaatprofiel per dag mee:
+# input_boolean.strategie_apparaat_meenemen (vandaag) en
+# input_boolean.strategie_apparaat_meenemen_morgen (morgen).
+#
 # ── sensor.strategie_prijzen ────────────────────────────────────────────────
 # Per kwartier (vandaag + morgen, zodra bekend) de import- en terugleverprijs.
 #   import  = (kale prijs + opslag + energiebelasting) x (1 + btw)
@@ -57,7 +63,10 @@
 #   zon[i]      = (1 - z) x P50 + z x P10 van Solcast, z = zon-voorzichtigheid;
 #                 een Solcast-periode van 30 minuten wordt gelijk over de
 #                 kwartieren erin verdeeld
-#   verbruik[i] = verbruiksprofiel van het uur van kwartier i (W) x kwartierlengte
+#   verbruik[i] = verbruiksprofiel van het uur van kwartier i (W) x kwartierlengte,
+#                 met de module Apart apparaat plus het apparaatprofiel van dat
+#                 uur als Apparaat vandaag (kwartieren van vandaag) of Apparaat
+#                 morgen (kwartieren van morgen) aan staat
 # Zijn zon_vandaag en zon_morgen leeg (geen zonnepanelen), dan is zon overal 0.
 # Is een ingevulde zonvoorspelling niet beschikbaar, dan is de invoer niet
 # beschikbaar (geen plan zonder zon dat onnodig uit het net laadt).
@@ -229,6 +238,7 @@ template:
         availability: >
           {% set prof = states('input_text.strategie_verbruiksprofiel_per_uur').split(',') %}
           {# Ingevulde zonvoorspellingen moeten een voorspelling hebben; een leeg veld = geen zonnepanelen #}
+          {# Met de module Apart apparaat en Apparaat vandaag of morgen aan: het apparaatprofiel is leeg (telt als 0 tot het eerste gemeten kwartier) of bevat 24 getallen #}
           {% set zb = [state_attr('sensor.strategie_bronnen', 'zon_vandaag'), state_attr('sensor.strategie_bronnen', 'zon_morgen')] | select('string') | reject('eq', '') | list %}
           {{ has_value('sensor.strategie_bronnen')
              and has_value('sensor.strategie_prijzen')
@@ -239,6 +249,10 @@ template:
              and (prof | length) == 24
              and (zb | map('state_attr', 'detailedForecast') | select('list') | list | length) == (zb | length)
              and (prof | select('is_number') | list | length) == 24
+             and (states.input_text.strategie_apparaat_profiel_per_uur is none
+                  or not (is_state('input_boolean.strategie_apparaat_meenemen', 'on') or is_state('input_boolean.strategie_apparaat_meenemen_morgen', 'on'))
+                  or states('input_text.strategie_apparaat_profiel_per_uur') in ['', 'unknown']
+                  or (states('input_text.strategie_apparaat_profiel_per_uur').split(',') | select('is_number') | list | length) == 24)
              and is_number(states('input_number.strategie_zon_voorzichtigheid')) }}
         state: >
           {% set pz = 'sensor.strategie_prijzen' %}
@@ -252,10 +266,17 @@ template:
             {% set slot_s = state_attr(pz, 'interval_s') %}
             {% set n = [(state_attr(pz, 'import') or []) | length, (state_attr(pz, 'eind_morgen') - t0) // slot_s] | max | int %}
             {% set lp = states('input_text.strategie_verbruiksprofiel_per_uur').split(',') | map('float') | list %}
+            {# Module Apart apparaat: apparaatprofiel erbij voor de kwartieren van vandaag als Apparaat vandaag aan staat, voor latere kwartieren als Apparaat morgen aan staat (leeg = 0, zie availability) #}
+            {% set ap = states('input_text.strategie_apparaat_profiel_per_uur').split(',') %}
+            {% set ap = (ap | map('float') | list) if (states.input_text.strategie_apparaat_profiel_per_uur is not none and (ap | select('is_number') | list | length) == 24) else [0] * 24 %}
+            {% set app_v = is_state('input_boolean.strategie_apparaat_meenemen', 'on') %}
+            {% set app_m = is_state('input_boolean.strategie_apparaat_meenemen_morgen', 'on') %}
+            {% set vandaag = now().strftime('%Y-%m-%d') %}
             {% set ns = namespace(o=[]) %}
             {% for i in range(n) %}
               {% set hh = (t0 + i * slot_s) | timestamp_custom('%H') | int %}
-              {% set ns.o = ns.o + [lp[hh] / 1000 * slot_s / 3600] %}
+              {% set mee = app_v if ((t0 + i * slot_s) | timestamp_custom('%Y-%m-%d')) <= vandaag else app_m %}
+              {% set ns.o = ns.o + [(lp[hh] + (ap[hh] if mee else 0)) / 1000 * slot_s / 3600] %}
             {% endfor %}
             {{ ns.o }}
           zon: >
