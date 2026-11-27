@@ -77,9 +77,12 @@ views:
     column_span: 3
     type: grid
   - cards:
-    - heading: Prijs en plan vandaag en morgen
+    - type: heading
+      heading: Prijs en plan vandaag en morgen
       icon: mdi:chart-bar
-      type: heading
+      visibility:
+      - condition: screen
+        media_query: '(min-width: 768px)'
     - apex_config:
         chart:
           height: 340
@@ -102,9 +105,24 @@ views:
         label: Nu
         show: true
       series:
+      - color: '#9e9e9e'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='Z'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_prijzen
+        extend_to: false
+        float_precision: 3
+        name: Andere modus
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
       - color: '#1e88e5'
         curve: straight
-        data_generator: const a=entity.attributes;const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const imp=((hass.states['sensor.strategie_prijzen']||{}).attributes||{}).import||[];const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const v=plan[i]==='C'?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='C'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
         entity: sensor.strategie_simulatie
         extend_to: false
         float_precision: 3
@@ -116,9 +134,24 @@ views:
         stroke_width: 1
         type: area
         yaxis_id: prijs
+      - color: '#1e88e5'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='C'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Laden van het net
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
       - color: '#fb8c00'
         curve: straight
-        data_generator: const a=entity.attributes;const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const imp=((hass.states['sensor.strategie_prijzen']||{}).attributes||{}).import||[];const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const v=plan[i]==='H'?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='H'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
         entity: sensor.strategie_simulatie
         extend_to: false
         float_precision: 3
@@ -130,9 +163,24 @@ views:
         stroke_width: 1
         type: area
         yaxis_id: prijs
+      - color: '#fb8c00'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='H'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Alleen laden
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
       - color: '#8d6e63'
         curve: straight
-        data_generator: const a=entity.attributes;const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const imp=((hass.states['sensor.strategie_prijzen']||{}).attributes||{}).import||[];const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const v=plan[i]==='O'?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='O'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
         entity: sensor.strategie_simulatie
         extend_to: false
         float_precision: 3
@@ -144,9 +192,24 @@ views:
         stroke_width: 1
         type: area
         yaxis_id: prijs
+      - color: '#8d6e63'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='O'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Alleen ontladen
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
       - color: '#43a047'
         curve: straight
-        data_generator: const a=entity.attributes;const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const imp=((hass.states['sensor.strategie_prijzen']||{}).attributes||{}).import||[];const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const v=plan[i]==='N'?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='N'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
         entity: sensor.strategie_simulatie
         extend_to: false
         float_precision: 3
@@ -158,9 +221,24 @@ views:
         stroke_width: 1
         type: area
         yaxis_id: prijs
+      - color: '#43a047'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='N'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Nul op de meter
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
       - color: '#e53935'
         curve: straight
-        data_generator: const a=entity.attributes;const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const imp=((hass.states['sensor.strategie_prijzen']||{}).attributes||{}).import||[];const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const v=plan[i]==='X'?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='X'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
         entity: sensor.strategie_simulatie
         extend_to: false
         float_precision: 3
@@ -169,6 +247,21 @@ views:
         show:
           in_header: false
           legend_value: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#e53935'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='X'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Terugleveren aan het net
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
         stroke_width: 1
         type: area
         yaxis_id: prijs
@@ -229,6 +322,19 @@ views:
           in_header: false
           legend_value: false
         data_generator: const a=entity.attributes;const zn=a.zon||[];if(!zn.some(v=>v>0))return [];const st0=a.start*1000,iv=a.interval_s*1000;const out=[];zn.forEach((e,i)=>{const s=st0+i*iv,en=s+iv-1;const v=Math.round(e*3600000000/iv);out.push([s,v]);out.push([en,v]);});return out;
+      - name: Werkelijke batterijstand (%)
+        entity: sensor.zendure_2400_ac_laadpercentage
+        type: line
+        curve: stepline
+        color: '#6a1b9a'
+        stroke_width: 2
+        extend_to: now
+        float_precision: 0
+        unit: '%'
+        yaxis_id: soc
+        show:
+          in_header: false
+          legend_value: false
       span:
         start: day
       type: custom:apexcharts-card
@@ -254,6 +360,582 @@ views:
         apex_config:
           title:
             text: Verwacht verbruik en zon (W)
+      visibility:
+      - condition: screen
+        media_query: '(min-width: 768px)'
+    - type: heading
+      heading: Vandaag
+      icon: mdi:chart-bar
+      visibility:
+      - condition: screen
+        media_query: '(max-width: 767px)'
+    - apex_config:
+        chart:
+          height: 340
+          stacked: false
+        legend:
+          show: false
+        tooltip:
+          custom: 'EVAL:function({series, dataPointIndex, w}) { const xs = w.globals.seriesX[0] || []; const t = xs[dataPointIndex]; const kop = t ? new Date(t).toLocaleString(''nl-NL'', {weekday: ''short'', day: ''numeric'', month: ''short'', hour: ''2-digit'', minute: ''2-digit''}) : ''''; let rows = ''''; for (let i = 0; i < series.length; i++) { const v = series[i][dataPointIndex]; if (v === null || v === undefined || isNaN(v)) { continue; } const naam = w.globals.seriesNames[i]; const kleur = w.globals.colors[i]; const txt = naam.indexOf(''batterijstand'') >= 0 ? Math.round(v) + '' %'' : naam.indexOf(''(W)'') >= 0 ? Math.round(v) + '' W'' : ''€ '' + Number(v).toFixed(3).replace(''.'', '','') + ''/kWh''; rows += ''<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'' + kleur + ''"></span><span>'' + naam + '': <b>'' + txt + ''</b></span></div>''; } return ''<div style="padding:8px 12px;font-size:13px"><div style="font-weight:600;margin-bottom:6px">'' + kop + ''</div>'' + rows + ''</div>''; }'
+          hideEmptySeries: true
+          intersect: false
+          shared: true
+      graph_span: 24h
+      grid_options:
+        columns: full
+        rows: 7
+      header:
+        show: false
+      now:
+        label: Nu
+        show: true
+      series:
+      - color: '#9e9e9e'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='Z'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_prijzen
+        extend_to: false
+        float_precision: 3
+        name: Andere modus
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#1e88e5'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='C'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Laden van het net
+        opacity: 0.85
+        show:
+          in_header: false
+          legend_value: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#1e88e5'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='C'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Laden van het net
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#fb8c00'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='H'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Alleen laden
+        opacity: 0.85
+        show:
+          in_header: false
+          legend_value: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#fb8c00'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='H'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Alleen laden
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#8d6e63'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='O'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Alleen ontladen
+        opacity: 0.85
+        show:
+          in_header: false
+          legend_value: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#8d6e63'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='O'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Alleen ontladen
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#43a047'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='N'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Nul op de meter
+        opacity: 0.85
+        show:
+          in_header: false
+          legend_value: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#43a047'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='N'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Nul op de meter
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#e53935'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='X'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Terugleveren aan het net
+        opacity: 0.85
+        show:
+          in_header: false
+          legend_value: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#e53935'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='X'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Terugleveren aan het net
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#ab47bc'
+        curve: straight
+        data_generator: let socNu=null;try{const q=parseFloat(hass.states['sensor.zendure_2400_ac_laadpercentage'].state);if(!isNaN(q)){socNu=Math.round(q);}}catch(x){}const a=entity.attributes;const sl=a.soc||[];const st0=a.start*1000,iv=a.interval_s*1000;const r=(v)=>(v===null||v===undefined||isNaN(v))?null:Math.round(v);const out=[];sl.forEach((e,i)=>{const t0=st0+i*iv,t1=t0+iv-1;const v1=r(e);let v0=null;if(v1!==null){const vp=i>0?r(sl[i-1]):null;v0=vp!==null?vp:socNu;}out.push([t0,v0]);out.push([t1,v1]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 0
+        name: Verwachte batterijstand (%)
+        show:
+          in_header: false
+          legend_value: false
+        stroke_width: 3
+        type: line
+        unit: '%'
+        yaxis_id: soc
+      - color: '#ffd54f'
+        curve: stepline
+        data_generator: const a=entity.attributes;const ex=a.export||[];const t0=a.start*1000,iv=a.interval_s*1000;const out=[];ex.forEach((v,i)=>{const s=t0+i*iv;out.push([s,v]);out.push([s+iv-1,v]);});return out;
+        entity: sensor.strategie_prijzen
+        extend_to: false
+        float_precision: 3
+        name: Exportprijs (incl. exportvergoeding en zonbonus)
+        opacity: 0
+        show:
+          in_header: false
+          legend_value: false
+        stroke_width: 0
+        type: line
+        yaxis_id: prijs
+      - name: Verwacht verbruik (W)
+        entity: sensor.strategie_invoer
+        type: line
+        curve: straight
+        color: '#ec407a'
+        stroke_width: 2
+        stroke_dash: 4
+        extend_to: false
+        float_precision: 0
+        unit: W
+        yaxis_id: verbruik
+        show:
+          in_header: false
+          legend_value: false
+        data_generator: const a=entity.attributes;const vb=a.verbruik||[];const st0=a.start*1000,iv=a.interval_s*1000;const out=[];vb.forEach((e,i)=>{const s=st0+i*iv,en=s+iv-1;const v=Math.round(e*3600000000/iv);out.push([s,v]);out.push([en,v]);});return out;
+      - name: Verwachte zonne-opbrengst (W)
+        entity: sensor.strategie_invoer
+        type: line
+        curve: straight
+        color: '#fbc02d'
+        stroke_width: 2
+        extend_to: false
+        float_precision: 0
+        unit: W
+        yaxis_id: verbruik
+        show:
+          in_header: false
+          legend_value: false
+        data_generator: const a=entity.attributes;const zn=a.zon||[];if(!zn.some(v=>v>0))return [];const st0=a.start*1000,iv=a.interval_s*1000;const out=[];zn.forEach((e,i)=>{const s=st0+i*iv,en=s+iv-1;const v=Math.round(e*3600000000/iv);out.push([s,v]);out.push([en,v]);});return out;
+      - name: Werkelijke batterijstand (%)
+        entity: sensor.zendure_2400_ac_laadpercentage
+        type: line
+        curve: stepline
+        color: '#6a1b9a'
+        stroke_width: 2
+        extend_to: now
+        float_precision: 0
+        unit: '%'
+        yaxis_id: soc
+        show:
+          in_header: false
+          legend_value: false
+      span:
+        start: day
+      type: custom:apexcharts-card
+      yaxis:
+      - apex_config:
+          title:
+            text: Importprijs (€/kWh)
+        decimals: 2
+        id: prijs
+        min: ~0
+      - apex_config:
+          title:
+            text: Verwachte batterij (%)
+        decimals: 0
+        id: soc
+        max: 100
+        min: 0
+        opposite: true
+        show: false
+      - id: verbruik
+        min: 0
+        decimals: 0
+        opposite: true
+        apex_config:
+          title:
+            text: Verwacht verbruik en zon (W)
+      visibility:
+      - condition: screen
+        media_query: '(max-width: 767px)'
+    - type: heading
+      heading: Morgen
+      icon: mdi:chart-bar
+      visibility:
+      - condition: screen
+        media_query: '(max-width: 767px)'
+    - apex_config:
+        chart:
+          height: 340
+          stacked: false
+        legend:
+          show: false
+        tooltip:
+          custom: 'EVAL:function({series, dataPointIndex, w}) { const xs = w.globals.seriesX[0] || []; const t = xs[dataPointIndex]; const kop = t ? new Date(t).toLocaleString(''nl-NL'', {weekday: ''short'', day: ''numeric'', month: ''short'', hour: ''2-digit'', minute: ''2-digit''}) : ''''; let rows = ''''; for (let i = 0; i < series.length; i++) { const v = series[i][dataPointIndex]; if (v === null || v === undefined || isNaN(v)) { continue; } const naam = w.globals.seriesNames[i]; const kleur = w.globals.colors[i]; const txt = naam.indexOf(''batterijstand'') >= 0 ? Math.round(v) + '' %'' : naam.indexOf(''(W)'') >= 0 ? Math.round(v) + '' W'' : ''€ '' + Number(v).toFixed(3).replace(''.'', '','') + ''/kWh''; rows += ''<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'' + kleur + ''"></span><span>'' + naam + '': <b>'' + txt + ''</b></span></div>''; } return ''<div style="padding:8px 12px;font-size:13px"><div style="font-weight:600;margin-bottom:6px">'' + kop + ''</div>'' + rows + ''</div>''; }'
+          hideEmptySeries: true
+          intersect: false
+          shared: true
+      graph_span: 24h
+      grid_options:
+        columns: full
+        rows: 7
+      header:
+        show: false
+      now:
+        label: Nu
+        show: true
+      series:
+      - color: '#9e9e9e'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='Z'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_prijzen
+        extend_to: false
+        float_precision: 3
+        name: Andere modus
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#1e88e5'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='C'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Laden van het net
+        opacity: 0.85
+        show:
+          in_header: false
+          legend_value: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#1e88e5'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='C'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Laden van het net
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#fb8c00'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='H'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Alleen laden
+        opacity: 0.85
+        show:
+          in_header: false
+          legend_value: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#fb8c00'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='H'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Alleen laden
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#8d6e63'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='O'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Alleen ontladen
+        opacity: 0.85
+        show:
+          in_header: false
+          legend_value: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#8d6e63'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='O'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Alleen ontladen
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#43a047'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='N'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Nul op de meter
+        opacity: 0.85
+        show:
+          in_header: false
+          legend_value: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#43a047'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='N'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Nul op de meter
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#e53935'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='X'&&past===false)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Terugleveren aan het net
+        opacity: 0.85
+        show:
+          in_header: false
+          legend_value: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#e53935'
+        curve: straight
+        data_generator: const pz=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=pz.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=pz.start*1000,iv=pz.interval_s*1000;const nu=Date.now();const me='input_select.zendure_2400_ac_modus_selecteren';const key='__zbsModusHist';let c=window[key];if(!c||nu-c.t>60000||c.t0!==t0){c={t:nu,t0:t0,p:hass.callWS({type:'history/history_during_period',start_time:new Date(t0).toISOString(),end_time:new Date(nu).toISOString(),entity_ids:[me],minimal_response:true,no_attributes:true,significant_changes_only:false})};window[key]=c;}let h=[];try{const r=await c.p;h=(r[me]||[]).map(e=>[(e.lu||e.lc)*1000,e.s]);}catch(x){window[key]=null;}const map={'Snel opladen':'C','Alleen slim opladen':'H','Alleen slim ontladen':'O','Nul op de meter':'N','Snel ontladen':'X'};const out=[];imp.forEach((p,i)=>{const s=t0+i*iv,en=s+iv-1;const past=plan[i]==='.';let m=plan[i];if(past){m=null;if(h.length){const qe=Math.min(s+iv,nu);const d={};for(let j=0;j<h.length;j++){const a=Math.max(h[j][0],s);const b=Math.min(j+1<h.length?h[j+1][0]:nu,qe);if(b>a){const k=map[h[j][1]]||'Z';d[k]=(d[k]||0)+(b-a);}}let bd=0;for(const k in d){if(d[k]>bd){bd=d[k];m=k;}}}}const v=(m==='X'&&past===true)?p:null;out.push([s,v]);out.push([en,v]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 3
+        name: Terugleveren aan het net
+        opacity: 0.25
+        show:
+          in_header: false
+          legend_value: false
+          in_legend: false
+        stroke_width: 1
+        type: area
+        yaxis_id: prijs
+      - color: '#ab47bc'
+        curve: straight
+        data_generator: let socNu=null;try{const q=parseFloat(hass.states['sensor.zendure_2400_ac_laadpercentage'].state);if(!isNaN(q)){socNu=Math.round(q);}}catch(x){}const a=entity.attributes;const sl=a.soc||[];const st0=a.start*1000,iv=a.interval_s*1000;const r=(v)=>(v===null||v===undefined||isNaN(v))?null:Math.round(v);const out=[];sl.forEach((e,i)=>{const t0=st0+i*iv,t1=t0+iv-1;const v1=r(e);let v0=null;if(v1!==null){const vp=i>0?r(sl[i-1]):null;v0=vp!==null?vp:socNu;}out.push([t0,v0]);out.push([t1,v1]);});return out;
+        entity: sensor.strategie_simulatie
+        extend_to: false
+        float_precision: 0
+        name: Verwachte batterijstand (%)
+        show:
+          in_header: false
+          legend_value: false
+        stroke_width: 3
+        type: line
+        unit: '%'
+        yaxis_id: soc
+      - color: '#ffd54f'
+        curve: stepline
+        data_generator: const a=entity.attributes;const ex=a.export||[];const t0=a.start*1000,iv=a.interval_s*1000;const out=[];ex.forEach((v,i)=>{const s=t0+i*iv;out.push([s,v]);out.push([s+iv-1,v]);});return out;
+        entity: sensor.strategie_prijzen
+        extend_to: false
+        float_precision: 3
+        name: Exportprijs (incl. exportvergoeding en zonbonus)
+        opacity: 0
+        show:
+          in_header: false
+          legend_value: false
+        stroke_width: 0
+        type: line
+        yaxis_id: prijs
+      - name: Verwacht verbruik (W)
+        entity: sensor.strategie_invoer
+        type: line
+        curve: straight
+        color: '#ec407a'
+        stroke_width: 2
+        stroke_dash: 4
+        extend_to: false
+        float_precision: 0
+        unit: W
+        yaxis_id: verbruik
+        show:
+          in_header: false
+          legend_value: false
+        data_generator: const a=entity.attributes;const vb=a.verbruik||[];const st0=a.start*1000,iv=a.interval_s*1000;const out=[];vb.forEach((e,i)=>{const s=st0+i*iv,en=s+iv-1;const v=Math.round(e*3600000000/iv);out.push([s,v]);out.push([en,v]);});return out;
+      - name: Verwachte zonne-opbrengst (W)
+        entity: sensor.strategie_invoer
+        type: line
+        curve: straight
+        color: '#fbc02d'
+        stroke_width: 2
+        extend_to: false
+        float_precision: 0
+        unit: W
+        yaxis_id: verbruik
+        show:
+          in_header: false
+          legend_value: false
+        data_generator: const a=entity.attributes;const zn=a.zon||[];if(!zn.some(v=>v>0))return [];const st0=a.start*1000,iv=a.interval_s*1000;const out=[];zn.forEach((e,i)=>{const s=st0+i*iv,en=s+iv-1;const v=Math.round(e*3600000000/iv);out.push([s,v]);out.push([en,v]);});return out;
+      - name: Werkelijke batterijstand (%)
+        entity: sensor.zendure_2400_ac_laadpercentage
+        type: line
+        curve: stepline
+        color: '#6a1b9a'
+        stroke_width: 2
+        extend_to: now
+        float_precision: 0
+        unit: '%'
+        yaxis_id: soc
+        show:
+          in_header: false
+          legend_value: false
+      span:
+        start: day
+        offset: +1d
+      type: custom:apexcharts-card
+      yaxis:
+      - apex_config:
+          title:
+            text: Importprijs (€/kWh)
+        decimals: 2
+        id: prijs
+        min: ~0
+      - apex_config:
+          title:
+            text: Verwachte batterij (%)
+        decimals: 0
+        id: soc
+        max: 100
+        min: 0
+        opposite: true
+        show: false
+      - id: verbruik
+        min: 0
+        decimals: 0
+        opposite: true
+        apex_config:
+          title:
+            text: Verwacht verbruik en zon (W)
+      visibility:
+      - condition: screen
+        media_query: '(max-width: 767px)'
     - heading: Planning in tijden
       icon: mdi:format-list-bulleted
       type: heading
