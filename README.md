@@ -193,6 +193,7 @@ Allemaal op het tabblad **Instellingen** van het dashboard.
 | Slijtagekosten | Kosten per ontladen kWh |
 | Voorzichtigheid zonvoorspelling | 0% = middenschatting (P50) van Solcast, 100% = pessimistisch (P10) |
 | Rendement laden / ontladen | Verlies bij laden en ontladen |
+| Eigen verbruik batterij in rust | Wat de batterij in rust zelf verbruikt (W). De planner en de verwachte batterijstand rekenen ermee, zodat zichtbaar is dat de batterij langzaam leegloopt, ook onder het minimum |
 | Leertempo verbruiksprofiel | Hoe snel het profiel zich aanpast (% per dag; 0 = niet bijleren) |
 | Vermogen (alleen met de aanvulling reeks) | Laad- en ontlaadvermogen los kwartier, reeksvermogen en maximale fasestroom (zie *Aanvulling reeks en fasebeperking*). Zonder de aanvulling rekent de planner met het max. oplaad- en ontlaadvermogen dat je in Gielz instelt |
 

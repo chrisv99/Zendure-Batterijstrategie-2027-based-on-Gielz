@@ -1259,6 +1259,8 @@ views:
         name: Rendement laden
       - entity: input_number.strategie_rendement_ontladen
         name: Rendement ontladen
+      - entity: input_number.strategie_eigen_verbruik_batterij
+        name: Eigen verbruik batterij in rust (W)
       - entity: input_text.strategie_verbruiksprofiel_per_uur
         name: Verbruiksprofiel per uur (W, uur 0 t/m 23, komma-gescheiden)
       - entity: input_number.strategie_profiel_leertempo

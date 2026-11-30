@@ -326,6 +326,7 @@ template:
             - input_number.zendure_2400_ac_maximaal_toegestaan_laadpercentage
             - input_number.strategie_rendement_laden
             - input_number.strategie_rendement_ontladen
+            - input_number.strategie_eigen_verbruik_batterij
             - input_number.strategie_minimale_winstmarge
             - input_number.strategie_slijtagekosten
             - input_number.strategie_vermogen_bij_reeks
@@ -366,7 +367,7 @@ template:
             {% if states.input_number.strategie_vermogen_bij_reeks is not none %}{{ {'laad': states('input_number.strategie_laadvermogen_planning'), 'ontlaad': states('input_number.strategie_ontlaadvermogen_planning'), 'reeks': states('input_number.strategie_vermogen_bij_reeks')} }}{% else %}{{ {'laad': states('input_number.zendure_2400_ac_max_oplaadvermogen'), 'ontlaad': states('input_number.zendure_2400_ac_max_ontlaadvermogen'), 'reeks': none} }}{% endif %}
       - variables:
           plan_ok: |-
-            {{ has_value('sensor.strategie_prijzen') and state_attr('sensor.strategie_prijzen', 'import') is list and state_attr('sensor.strategie_prijzen', 'export') is list and is_number(state_attr('sensor.strategie_prijzen', 'start')) and is_number(state_attr('sensor.strategie_prijzen', 'interval_s')) and has_value('sensor.strategie_invoer') and state_attr('sensor.strategie_invoer', 'zon') is list and state_attr('sensor.strategie_invoer', 'verbruik') is list and is_number(state_attr('sensor.zendure_2400_ac_indicatie_benodigde_energie', 'totale_capaciteit_kwh')) and is_number(states('sensor.zendure_2400_ac_laadpercentage')) and blok is number and is_number(states('input_number.zendure_2400_ac_minimaal_toegestaan_laadpercentage')) and is_number(states('input_number.zendure_2400_ac_maximaal_toegestaan_laadpercentage')) and is_number(states('input_number.strategie_rendement_laden')) and is_number(states('input_number.strategie_rendement_ontladen')) and is_number(states('input_number.strategie_minimale_winstmarge')) and is_number(states('input_number.strategie_slijtagekosten')) and vm is mapping and is_number(vm.laad) and is_number(vm.ontlaad) and (vm.reeks is none or is_number(vm.reeks)) and is_number(states('input_number.strategie_planblok_minuten')) }}
+            {{ has_value('sensor.strategie_prijzen') and state_attr('sensor.strategie_prijzen', 'import') is list and state_attr('sensor.strategie_prijzen', 'export') is list and is_number(state_attr('sensor.strategie_prijzen', 'start')) and is_number(state_attr('sensor.strategie_prijzen', 'interval_s')) and has_value('sensor.strategie_invoer') and state_attr('sensor.strategie_invoer', 'zon') is list and state_attr('sensor.strategie_invoer', 'verbruik') is list and is_number(state_attr('sensor.zendure_2400_ac_indicatie_benodigde_energie', 'totale_capaciteit_kwh')) and is_number(states('sensor.zendure_2400_ac_laadpercentage')) and blok is number and is_number(states('input_number.zendure_2400_ac_minimaal_toegestaan_laadpercentage')) and is_number(states('input_number.zendure_2400_ac_maximaal_toegestaan_laadpercentage')) and is_number(states('input_number.strategie_rendement_laden')) and is_number(states('input_number.strategie_rendement_ontladen')) and is_number(states('input_number.strategie_minimale_winstmarge')) and is_number(states('input_number.strategie_slijtagekosten')) and vm is mapping and is_number(vm.laad) and is_number(vm.ontlaad) and (vm.reeks is none or is_number(vm.reeks)) and is_number(states('input_number.strategie_planblok_minuten')) and is_number(states('input_number.strategie_eigen_verbruik_batterij')) }}
       - variables:
           plan: |-
             {% if not plan_ok %}{{ none }}{% else %}{# Prijzen per kwartier uit sensor.strategie_prijzen, zon en verbruik per kwartier uit sensor.strategie_invoer. Kiest per blok N, H, O, C of X. Geen terugvalwaarden: ontbreekt een invoer of instelling (plan_ok), dan is het plan none en de sensor niet beschikbaar. Lopen prijzen en invoer even niet gelijk, dan rekent het blok niet (zie de voorwaarde) en blijft alles staan tot de invoer bijgewerkt is. #}
@@ -383,6 +384,8 @@ template:
             {% set eta_o = states('input_number.strategie_rendement_ontladen') | float / 100 %}
             {% set marge = states('input_number.strategie_minimale_winstmarge') | float %}
             {% set wear = states('input_number.strategie_slijtagekosten') | float %}
+            {# Eigen verbruik van de batterij in rust (kW): wordt elk blok van de energie in de batterij afgetrokken #}
+            {% set rust = states('input_number.strategie_eigen_verbruik_batterij') | float / 1000 %}
             {# Met de reeks-aanvulling gaat snel laden/ontladen in een reeks van meerdere kwartieren met het reeksvermogen. De planner weet tijdens het rekenen nog niet welke kwartieren in een reeks komen, dus rekent hij dan voor elk laad-/ontlaadkwartier met het reeksvermogen (een los kwartier krijgt in werkelijkheid het volle vermogen; de volgende herberekening corrigeert dat). Zonder aanvulling: het vermogen van Gielz. #}
             {% set prk = (vm.reeks | float / 1000) if vm.reeks is not none else none %}
             {% set pmax = ([vm.laad | float / 1000, prk] | min) if prk is not none else vm.laad | float / 1000 %}
@@ -399,7 +402,8 @@ template:
             {% set xr = cap * reserve %}
             {% set n = imp | length %}
             {% if state_attr(iv, 'start') != t0 or state_attr(iv, 'interval_s') != slot_s or (sl | length) != n or (spv | length) != n %}onbekend{% elif n < 4 or U <= 0.1 %}onbekend{% else %}
-            {% set e0 = [[cap * (soc - minsoc) / 100, 0] | max, U] | min %}
+            {# Energie boven het minimum (kWh); negatief als de batterij onder het minimum is weggezakt. Dat tekort is niet te ontladen en wordt bij laden eerst aangevuld #}
+            {% set e0 = [cap * (soc - minsoc) / 100, U] | min %}
             {% set bs = [(bmin * 60 / slot_s) | round(0) | int, 1] | max %}
             {% set nb = (n + bs - 1) // bs %}
             {% set hnow = [[((blok - t0) // (bs * slot_s)) | int, 0] | max, nb - 1] | min %}
@@ -418,30 +422,30 @@ template:
             {% for i in range(21) %}{% set ns.Vc = ns.Vc + [i * step * vT] %}{% endfor %}
             {% set ns.VV = [ns.Vc] %}
             {% for t in range(nb - 1, hnow - 1, -1) %}
-            {% set p = ns.hp[t] %}{% set k = ns.hk[t] %}{% set Lh = ns.hl[t] %}{% set pvx = ns.pvh[t] %}{% set cL = plN * ns.dtb[t] %}{% set cO = poN * ns.dtb[t] / eta_o %}
+            {% set p = ns.hp[t] %}{% set k = ns.hk[t] %}{% set Lh = ns.hl[t] %}{% set pvx = ns.pvh[t] %}{% set cL = plN * ns.dtb[t] %}{% set cO = poN * ns.dtb[t] / eta_o %}{% set ed = rust * ns.dtb[t] %}
             {% set dr = [Lh, pvx] | min %}{% set R = Lh - dr %}{% set sur = pvx - dr %}
             {% set Vn = ns.VV[0] %}
             {% set ns.Vc = [] %}
             {% for ei in range(21) %}
             {% set en = ei * step %}
-            {% set oN = [R / eta_o, en, cO] | min %}
+            {% set oN = [R / eta_o, [en, 0] | max, cO] | min %}
             {% set sN = [sur, (U - en + oN) / eta_l, cL] | min %}
-            {% set fi = [(en - oN + sN * eta_l) / step, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set fi = [[(en - oN + sN * eta_l - ed) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set best = -(R - oN * eta_o) * p + (sur - sN) * k - wear * oN * eta_o + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% set sH = [sur, (U - en) / eta_l, cL] | min %}
-            {% set fi = [(en + sH * eta_l) / step, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set fi = [[(en + sH * eta_l - ed) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set q = -R * p + (sur - sH) * k + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% if q > best %}{% set best = q %}{% endif %}
-            {% set fi = [(en - oN) / step, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set fi = [[(en - oN - ed) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set q = -(R - oN * eta_o) * p + sur * k - wear * oN * eta_o + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% if q > best %}{% set best = q %}{% endif %}
             {% set tC = [pmax * ns.dtb[t], (U - en) / eta_l] | min %}{% set fC = [sur, tC] | min %}
-            {% set fi = [(en + tC * eta_l) / step, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set fi = [[(en + tC * eta_l - ed) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set q = -(tC - fC) * p - R * p + (sur - fC) * k - marge * tC * eta_l + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% if q > best %}{% set best = q %}{% endif %}
             {% if en > xr + 0.02 %}
             {% set oX = [pout * ns.dtb[t] / eta_o, en - xr] | min %}{% set dX = oX * eta_o %}{% set tl = [R, dX] | min %}
-            {% set fi = [(en - oX) / step, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set fi = [[(en - oX - ed) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set q = -(R - tl) * p + (dX - tl + sur) * k - wear * dX + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% if q > best %}{% set best = q %}{% endif %}
             {% endif %}
@@ -453,29 +457,29 @@ template:
             {% for t in range(nb) %}
             {% if t < hnow %}{% set ns.out = ns.out + ['.' * bs] %}
             {% else %}
-            {% set p = ns.hp[t] %}{% set k = ns.hk[t] %}{% set Lh = ns.hl[t] %}{% set pvx = ns.pvh[t] %}{% set cL = plN * ns.dtb[t] %}{% set cO = poN * ns.dtb[t] / eta_o %}
+            {% set p = ns.hp[t] %}{% set k = ns.hk[t] %}{% set Lh = ns.hl[t] %}{% set pvx = ns.pvh[t] %}{% set cL = plN * ns.dtb[t] %}{% set cO = poN * ns.dtb[t] / eta_o %}{% set ed = rust * ns.dtb[t] %}
             {% set dr = [Lh, pvx] | min %}{% set R = Lh - dr %}{% set sur = pvx - dr %}
             {% set Vn = ns.VV[t - hnow + 1] %}
             {% set en = ns.en %}
-            {% set oN = [R / eta_o, en, cO] | min %}
+            {% set oN = [R / eta_o, [en, 0] | max, cO] | min %}
             {% set sN = [sur, (U - en + oN) / eta_l, cL] | min %}
-            {% set e2N = en - oN + sN * eta_l %}
-            {% set fi = [e2N / step, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set e2N = en - oN + sN * eta_l - ed %}
+            {% set fi = [[e2N / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set qN = -(R - oN * eta_o) * p + (sur - sN) * k - wear * oN * eta_o + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% set sH = [sur, (U - en) / eta_l, cL] | min %}
-            {% set e2H = en + sH * eta_l %}
-            {% set fi = [e2H / step, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set e2H = en + sH * eta_l - ed %}
+            {% set fi = [[e2H / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set qH = -R * p + (sur - sH) * k + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
-            {% set e2O = en - oN %}
-            {% set fi = [e2O / step, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set e2O = en - oN - ed %}
+            {% set fi = [[e2O / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set qO = -(R - oN * eta_o) * p + sur * k - wear * oN * eta_o + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% set tC = [pmax * ns.dtb[t], (U - en) / eta_l] | min %}{% set fC = [sur, tC] | min %}
-            {% set e2C = en + tC * eta_l %}
-            {% set fi = [e2C / step, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set e2C = en + tC * eta_l - ed %}
+            {% set fi = [[e2C / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set qC = -(tC - fC) * p - R * p + (sur - fC) * k - marge * tC * eta_l + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% set oX = [pout * ns.dtb[t] / eta_o, [en - xr, 0] | max] | min %}{% set dX = oX * eta_o %}{% set tl = [R, dX] | min %}
-            {% set e2X = en - oX %}
-            {% set fi = [e2X / step, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set e2X = en - oX - ed %}
+            {% set fi = [[e2X / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set qX = (-(R - tl) * p + (dX - tl + sur) * k - wear * dX + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii)) if (en > xr + 0.02) else -999 %}
             {% set bm = 'N' %}{% set bq = qN %}{% set be = e2N %}
             {% if qH > bq + 0.0006 %}{% set bm = 'H' %}{% set bq = qH %}{% set be = e2H %}{% endif %}
@@ -483,9 +487,9 @@ template:
             {% if qC > bq + 0.0002 %}{% set bm = 'C' %}{% set bq = qC %}{% set be = e2C %}{% endif %}
             {% if qX > bq + 0.0005 %}{% set bm = 'X' %}{% set bq = qX %}{% set be = e2X %}{% endif %}
             {# Gelijkspel NOM/bewaren (verwacht verbruik gedekt door zon): bewaren als stroom nu goedkoper is dan de waarde van een kWh in de batterij later (marginale waarde uit de terugrekening, incl. zonvoorspelling). Beschermt de batterij tegen onverwacht verbruik in goedkope uren; vult de batterij later toch vol met zon, dan is die waarde laag en blijft het NOM #}
-            {% if bm == 'N' and en > 0.02 and qH >= qN - 0.0006 %}{% set i0 = [(e2H / step) | int, 19] | min %}{% set mv = (Vn[i0 + 1] - Vn[i0]) / step %}{% if (p - wear) * eta_o < mv %}{% set bm = 'H' %}{% set bq = qH %}{% set be = e2H %}{% endif %}{% endif %}
+            {% if bm == 'N' and en > 0.02 and qH >= qN - 0.0006 %}{% set i0 = [(([e2H, 0] | max) / step) | int, 19] | min %}{% set mv = (Vn[i0 + 1] - Vn[i0]) / step %}{% if (p - wear) * eta_o < mv %}{% set bm = 'H' %}{% set bq = qH %}{% set be = e2H %}{% endif %}{% endif %}
             {% set ns.out = ns.out + [bm * bs] %}
-            {% set ns.en = be %}
+            {% set ns.en = [be, -cap * minsoc / 100] | max %}
             {% endif %}
             {% endfor %}
             {# Losse blokken gladstrijken: een los blok N, H of O tussen twee gelijke buren (ook N, H of O) krijgt de modus van de buren. Snel laden (C) en snel ontladen (X) worden nooit toegevoegd of weggehaald. Voor het lopende blok geldt als linkerbuur de modus die nu actief is (de huidige gewenste modus): zo blijft een los kwartier ook uit als het aan de beurt is. Alleen bij blokken van 30 minuten of korter: bij langere blokken is een los blok een echte keuze van de planner en geen rekenruis #}
@@ -515,7 +519,7 @@ template:
             {% set dp = plan if plan is string else '' %}
             {% set zn = (state_attr(iv, 'zon') or [])[:n] %}
             {% set vb = (state_attr(iv, 'verbruik') or [])[:n] %}
-            {% set inst = ['input_number.strategie_rendement_laden', 'input_number.strategie_rendement_ontladen', 'input_number.zendure_2400_ac_minimaal_toegestaan_laadpercentage', 'input_number.zendure_2400_ac_maximaal_toegestaan_laadpercentage', 'sensor.zendure_2400_ac_laadpercentage'] %}
+            {% set inst = ['input_number.strategie_rendement_laden', 'input_number.strategie_rendement_ontladen', 'input_number.zendure_2400_ac_minimaal_toegestaan_laadpercentage', 'input_number.zendure_2400_ac_maximaal_toegestaan_laadpercentage', 'sensor.zendure_2400_ac_laadpercentage', 'input_number.strategie_eigen_verbruik_batterij'] %}
             {% set ok = n >= 4 and (dp | length) == n and (zn | length) == n and (vb | length) == n
                and state_attr(iv, 'start') == state_attr(pz, 'start')
                and state_attr(iv, 'interval_s') == state_attr(pz, 'interval_s')
@@ -525,6 +529,8 @@ template:
             {% if not ok %}{{ none }}{% else %}
             {% set slot_s = state_attr(pz, 'interval_s') %}
             {% set dt = slot_s / 3600 %}
+            {# Eigen verbruik van de batterij in rust per kwartier (kWh) #}
+            {% set ed = states('input_number.strategie_eigen_verbruik_batterij') | float / 1000 * dt %}
             {% set eta_l = states('input_number.strategie_rendement_laden') | float / 100 %}
             {% set eta_o = states('input_number.strategie_rendement_ontladen') | float / 100 %}
             {% set pmax = vm.laad | float / 1000 %}
@@ -537,7 +543,8 @@ template:
             {% set soc = states('sensor.zendure_2400_ac_laadpercentage') | float %}
             {% set U = cap * (maxsoc - minsoc) / 100 %}
             {% set xr = cap * reserve %}
-            {% set e0 = [[cap * (soc - minsoc) / 100, 0] | max, U] | min %}
+            {# Energie boven het minimum (kWh); negatief als de batterij onder het minimum is weggezakt. Dat tekort is niet te ontladen en wordt bij laden eerst aangevuld #}
+            {% set e0 = [cap * (soc - minsoc) / 100, U] | min %}
             {% set pms = pmax * dt %}{% set pos = pout * dt %}
             {% set pmsR = (([pmax, prk] | min) * dt) if prk is not none else pms %}{% set posR = (([pout, prk] | min) * dt) if prk is not none else pos %}
             {% set ns = namespace(en=e0, soc=[], gc=[], sc=[], ud=[], xd=[], rk=[]) %}
@@ -555,14 +562,14 @@ template:
             {% elif m == 'C' %}
             {% set tC = [(pmsR if inr else pms) * f, (U - en) / eta_l] | min %}{% set fC = [sur, tC] | min %}{% set e2 = en + tC * eta_l %}{% set gc = tC - fC %}{% set sc = fC %}{% set ud = 0 %}{% set xd = 0 %}
             {% elif m == 'O' %}
-            {% set oO = [R / eta_o, en, pos * f / eta_o] | min %}{% set e2 = en - oO %}{% set gc = 0 %}{% set sc = 0 %}{% set ud = oO * eta_o %}{% set xd = 0 %}
+            {% set oO = [R / eta_o, [en, 0] | max, pos * f / eta_o] | min %}{% set e2 = en - oO %}{% set gc = 0 %}{% set sc = 0 %}{% set ud = oO * eta_o %}{% set xd = 0 %}
             {% elif m == 'X' %}
             {% set oX = [(posR if inr else pos) * f / eta_o, [en - xr, 0] | max] | min %}{% set dX = oX * eta_o %}{% set tl = [R, dX] | min %}{% set e2 = en - oX %}{% set gc = 0 %}{% set sc = 0 %}{% set ud = tl %}{% set xd = dX - tl %}
             {% else %}
-            {% set oN = [R / eta_o, en, pos * f / eta_o] | min %}{% set sN = [sur, (U - en + oN) / eta_l, pms * f] | min %}{% set e2 = en - oN + sN * eta_l %}{% set gc = 0 %}{% set sc = sN %}{% set ud = oN * eta_o %}{% set xd = 0 %}
+            {% set oN = [R / eta_o, [en, 0] | max, pos * f / eta_o] | min %}{% set sN = [sur, (U - en + oN) / eta_l, pms * f] | min %}{% set e2 = en - oN + sN * eta_l %}{% set gc = 0 %}{% set sc = sN %}{% set ud = oN * eta_o %}{% set xd = 0 %}
             {% endif %}
             {% set ns.rk = ns.rk + [inr and m in ['C', 'X']] %}
-            {% set ns.en = [[e2, 0] | max, U] | min %}
+            {% set ns.en = [[e2 - ed * f, -cap * minsoc / 100] | max, U] | min %}
             {% set ns.soc = ns.soc + [(minsoc + ns.en / cap * 100) | round(3)] %}
             {% set ns.gc = ns.gc + [gc | round(5)] %}{% set ns.sc = ns.sc + [sc | round(5)] %}{% set ns.ud = ns.ud + [ud | round(5)] %}{% set ns.xd = ns.xd + [xd | round(5)] %}
             {% endif %}
@@ -731,6 +738,14 @@ input_number:
     max: 100.0
     step: 0.5
     unit_of_measurement: '%'
+    mode: box
+  strategie_eigen_verbruik_batterij:
+    name: Strategie eigen verbruik batterij
+    icon: mdi:battery-clock-outline
+    min: 0.0
+    max: 50.0
+    step: 1.0
+    unit_of_measurement: W
     mode: box
   strategie_zon_voorzichtigheid:
     name: Strategie zon voorzichtigheid
