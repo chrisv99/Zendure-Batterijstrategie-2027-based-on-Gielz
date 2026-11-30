@@ -2,6 +2,13 @@
 
 Alle wijzigingen aan de batterijstrategie. Het versienummer staat in het bestand `VERSION`.
 
+## 0.3 — 30 november 2026
+
+- Planner en simulatie rekenen vanaf het echte laadpercentage, ook als de batterij onder het minimum is weggezakt. Dat tekort is niet te ontladen en wordt bij laden eerst aangevuld.
+- Nieuwe instelling *Eigen verbruik batterij in rust* (helper `strategie_eigen_verbruik_batterij`, in W, onder Instellingen › Rendement). Planner en verwachte batterijstand trekken dat verbruik elk kwartier af. Op 0 W rekent de planner als voorheen.
+- Dashboard, grafiek *Prijs en plan*: op een smal scherm (telefoon) twee grafieken, Vandaag en Morgen, zonder legenda en zonder as voor het batterijpercentage. Op een breed scherm blijft het één grafiek van 48 uur.
+- Dashboard, grafiek *Prijs en plan*: voorbije kwartieren tonen de modus waarin de batterij echt draaide (lichter weergegeven) en een lijn met het werkelijke batterijpercentage.
+
 ## 0.2 — 26 november 2026
 
 - Nieuwe optionele module Apart apparaat (`optionelemodules/apart-apparaat/`): meet het verbruik van één apparaat (bijvoorbeeld de airco) met een eigen meter. Het verbruiksprofiel leert dan het huisverbruik zonder dat apparaat; een apart apparaatprofiel telt per dag mee in de planning, met de knoppen *Apparaat meenemen vandaag* en *morgen*. De automatisering *apparaat dagwissel* zet om middernacht vandaag op de stand van morgen.
