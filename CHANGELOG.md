@@ -2,6 +2,11 @@
 
 Alle wijzigingen aan de batterijstrategie. Het versienummer staat in het bestand `VERSION`.
 
+## Nog niet uitgebracht
+
+- Planner: zit de batterij onder het minimum, dan kost dat tekort nu ook iets in de terugrekening. Daardoor laadt hij weer in de goedkoopste kwartieren in plaats van het laden uit te stellen naar duurdere kwartieren. Dit herstelt een fout uit 0.3.
+- Planner: plant geen *Snel opladen* meer als de batterij al vol is.
+
 ## 0.3 — 30 november 2026
 
 - Planner en simulatie rekenen vanaf het echte laadpercentage, ook als de batterij onder het minimum is weggezakt. Dat tekort is niet te ontladen en wordt bij laden eerst aangevuld.

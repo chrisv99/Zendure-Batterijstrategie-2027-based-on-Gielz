@@ -407,7 +407,9 @@ template:
             {% set bs = [(bmin * 60 / slot_s) | round(0) | int, 1] | max %}
             {% set nb = (n + bs - 1) // bs %}
             {% set hnow = [[((blok - t0) // (bs * slot_s)) | int, 0] | max, nb - 1] | min %}
-            {% set step = U / 20 %}
+            {# Rekenrooster van 21 standen van lo tot U. lo is 0, of het tekort als de batterij onder het minimum is weggezakt: zo kost een tekort ook in de terugrekening iets en schuift het laden niet naar duurdere kwartieren #}
+            {% set lo = [e0, 0] | min %}
+            {% set step = (U - lo) / 20 %}
             {# Het lopende blok telt alleen de kwartieren vanaf nu, het lopende kwartier naar rato van de resterende tijd (rest); voorbije kwartieren tellen niet mee #}
             {% set ns = namespace(hp=[], hk=[], hl=[], pvh=[], dtb=[], VV=[], Vc=[], out=[], en=0) %}
             {% for b in range(nb) %}
@@ -419,7 +421,7 @@ template:
             {% endfor %}
             {% set fut = ns.hp[hnow:] %}
             {% set vT = ([eta_o * ((fut | sum) / (fut | length)) - wear * eta_o, 0] | max) * 0.9 %}
-            {% for i in range(21) %}{% set ns.Vc = ns.Vc + [i * step * vT] %}{% endfor %}
+            {% for i in range(21) %}{% set ns.Vc = ns.Vc + [(lo + i * step) * vT] %}{% endfor %}
             {% set ns.VV = [ns.Vc] %}
             {% for t in range(nb - 1, hnow - 1, -1) %}
             {% set p = ns.hp[t] %}{% set k = ns.hk[t] %}{% set Lh = ns.hl[t] %}{% set pvx = ns.pvh[t] %}{% set cL = plN * ns.dtb[t] %}{% set cO = poN * ns.dtb[t] / eta_o %}{% set ed = rust * ns.dtb[t] %}
@@ -427,25 +429,26 @@ template:
             {% set Vn = ns.VV[0] %}
             {% set ns.Vc = [] %}
             {% for ei in range(21) %}
-            {% set en = ei * step %}
+            {% set en = lo + ei * step %}
             {% set oN = [R / eta_o, [en, 0] | max, cO] | min %}
             {% set sN = [sur, (U - en + oN) / eta_l, cL] | min %}
-            {% set fi = [[(en - oN + sN * eta_l - ed) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set fi = [[(en - oN + sN * eta_l - ed - lo) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set best = -(R - oN * eta_o) * p + (sur - sN) * k - wear * oN * eta_o + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% set sH = [sur, (U - en) / eta_l, cL] | min %}
-            {% set fi = [[(en + sH * eta_l - ed) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set fi = [[(en + sH * eta_l - ed - lo) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set q = -R * p + (sur - sH) * k + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% if q > best %}{% set best = q %}{% endif %}
-            {% set fi = [[(en - oN - ed) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set fi = [[(en - oN - ed - lo) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set q = -(R - oN * eta_o) * p + sur * k - wear * oN * eta_o + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% if q > best %}{% set best = q %}{% endif %}
             {% set tC = [pmax * ns.dtb[t], (U - en) / eta_l] | min %}{% set fC = [sur, tC] | min %}
-            {% set fi = [[(en + tC * eta_l - ed) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set fi = [[(en + tC * eta_l - ed - lo) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set q = -(tC - fC) * p - R * p + (sur - fC) * k - marge * tC * eta_l + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
-            {% if q > best %}{% set best = q %}{% endif %}
+            {# Snel laden alleen als er echt iets bij kan (meer dan het eigen verbruik plus 0,02 kWh); anders is het bij een volle batterij een loos laadblok #}
+            {% if tC * eta_l > ed + 0.02 and q > best %}{% set best = q %}{% endif %}
             {% if en > xr + 0.02 %}
             {% set oX = [pout * ns.dtb[t] / eta_o, en - xr] | min %}{% set dX = oX * eta_o %}{% set tl = [R, dX] | min %}
-            {% set fi = [[(en - oX - ed) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set fi = [[(en - oX - ed - lo) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set q = -(R - tl) * p + (dX - tl + sur) * k - wear * dX + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% if q > best %}{% set best = q %}{% endif %}
             {% endif %}
@@ -464,22 +467,22 @@ template:
             {% set oN = [R / eta_o, [en, 0] | max, cO] | min %}
             {% set sN = [sur, (U - en + oN) / eta_l, cL] | min %}
             {% set e2N = en - oN + sN * eta_l - ed %}
-            {% set fi = [[e2N / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set fi = [[(e2N - lo) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set qN = -(R - oN * eta_o) * p + (sur - sN) * k - wear * oN * eta_o + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% set sH = [sur, (U - en) / eta_l, cL] | min %}
             {% set e2H = en + sH * eta_l - ed %}
-            {% set fi = [[e2H / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set fi = [[(e2H - lo) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set qH = -R * p + (sur - sH) * k + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% set e2O = en - oN - ed %}
-            {% set fi = [[e2O / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set fi = [[(e2O - lo) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set qO = -(R - oN * eta_o) * p + sur * k - wear * oN * eta_o + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
             {% set tC = [pmax * ns.dtb[t], (U - en) / eta_l] | min %}{% set fC = [sur, tC] | min %}
             {% set e2C = en + tC * eta_l - ed %}
-            {% set fi = [[e2C / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
-            {% set qC = -(tC - fC) * p - R * p + (sur - fC) * k - marge * tC * eta_l + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii) %}
+            {% set fi = [[(e2C - lo) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set qC = (-(tC - fC) * p - R * p + (sur - fC) * k - marge * tC * eta_l + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii)) if (tC * eta_l > ed + 0.02) else -999 %}
             {% set oX = [pout * ns.dtb[t] / eta_o, [en - xr, 0] | max] | min %}{% set dX = oX * eta_o %}{% set tl = [R, dX] | min %}
             {% set e2X = en - oX - ed %}
-            {% set fi = [[e2X / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
+            {% set fi = [[(e2X - lo) / step, 0] | max, 20] | min %}{% set ii = [fi | int, 19] | min %}
             {% set qX = (-(R - tl) * p + (dX - tl + sur) * k - wear * dX + Vn[ii] * (1 - (fi - ii)) + Vn[ii + 1] * (fi - ii)) if (en > xr + 0.02) else -999 %}
             {% set bm = 'N' %}{% set bq = qN %}{% set be = e2N %}
             {% if qH > bq + 0.0006 %}{% set bm = 'H' %}{% set bq = qH %}{% set be = e2H %}{% endif %}
@@ -487,7 +490,7 @@ template:
             {% if qC > bq + 0.0002 %}{% set bm = 'C' %}{% set bq = qC %}{% set be = e2C %}{% endif %}
             {% if qX > bq + 0.0005 %}{% set bm = 'X' %}{% set bq = qX %}{% set be = e2X %}{% endif %}
             {# Gelijkspel NOM/bewaren (verwacht verbruik gedekt door zon): bewaren als stroom nu goedkoper is dan de waarde van een kWh in de batterij later (marginale waarde uit de terugrekening, incl. zonvoorspelling). Beschermt de batterij tegen onverwacht verbruik in goedkope uren; vult de batterij later toch vol met zon, dan is die waarde laag en blijft het NOM #}
-            {% if bm == 'N' and en > 0.02 and qH >= qN - 0.0006 %}{% set i0 = [(([e2H, 0] | max) / step) | int, 19] | min %}{% set mv = (Vn[i0 + 1] - Vn[i0]) / step %}{% if (p - wear) * eta_o < mv %}{% set bm = 'H' %}{% set bq = qH %}{% set be = e2H %}{% endif %}{% endif %}
+            {% if bm == 'N' and en > 0.02 and qH >= qN - 0.0006 %}{% set i0 = [(([e2H - lo, 0] | max) / step) | int, 19] | min %}{% set mv = (Vn[i0 + 1] - Vn[i0]) / step %}{% if (p - wear) * eta_o < mv %}{% set bm = 'H' %}{% set bq = qH %}{% set be = e2H %}{% endif %}{% endif %}
             {% set ns.out = ns.out + [bm * bs] %}
             {% set ns.en = [be, -cap * minsoc / 100] | max %}
             {% endif %}
