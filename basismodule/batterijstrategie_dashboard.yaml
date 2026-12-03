@@ -1017,7 +1017,7 @@ views:
         {% set ns = namespace(res=[]) %}
         {% for dnr in [0, 1] %}
         {% set dd = (t0 + dnr * 90000) | timestamp_custom('%Y-%m-%d') %}
-        {% set a = namespace(imp=0, cost=0, ex=0, rev=0, bcost=0, brev=0, cnt=0, gc=0, gcc=0, sc=0, scc=0, ud=0, uds=0, xd=0, xdr=0, hg=0, hgc=0, es=-1, ee=0, ps=0) %}
+        {% set a = namespace(imp=0, cost=0, ex=0, rev=0, bcost=0, brev=0, cnt=0, gc=0, gcc=0, sc=0, scc=0, ud=0, uds=0, xd=0, xdr=0, hg=0, hgc=0, es=none, ee=0, ps=0) %}
         {% for t in range(n) %}
         {% set ts = t0 + t * slot_s %}
         {% if dp[t] != '.' and ts + slot_s > now().timestamp() and (ts | timestamp_custom('%Y-%m-%d')) == dd %}
@@ -1032,7 +1032,7 @@ views:
         {% set a.gc = a.gc + bgc %}{% set a.gcc = a.gcc + bgc * p %}{% set a.sc = a.sc + bsc %}{% set a.scc = a.scc + bsc * k %}{% set a.ud = a.ud + bud %}{% set a.uds = a.uds + bud * p %}{% set a.xd = a.xd + bxd %}{% set a.xdr = a.xdr + bxd * k %}
         {% set a.bcost = a.bcost + R * p %}{% set a.brev = a.brev + sur * k %}
         {% set a.hg = a.hg + (imp - bgc) %}{% set a.hgc = a.hgc + (imp - bgc) * p %}
-        {% if a.es < 0 %}{% set a.es = en %}{% endif %}{% set a.ee = (ssoc[t] - minsoc) / 100 * cap %}{% set a.ps = a.ps + p %}
+        {% if a.es is none %}{% set a.es = en %}{% endif %}{% set a.ee = (ssoc[t] - minsoc) / 100 * cap %}{% set a.ps = a.ps + p %}
         {% set a.cnt = a.cnt + 1 %}
         {% endif %}
         {% endfor %}
