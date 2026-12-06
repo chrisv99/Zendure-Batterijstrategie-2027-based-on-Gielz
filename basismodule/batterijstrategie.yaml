@@ -407,8 +407,8 @@ template:
             {% set bs = [(bmin * 60 / slot_s) | round(0) | int, 1] | max %}
             {% set nb = (n + bs - 1) // bs %}
             {% set hnow = [[((blok - t0) // (bs * slot_s)) | int, 0] | max, nb - 1] | min %}
-            {# Rekenrooster van 21 standen van lo tot U. lo is 0, of het tekort als de batterij onder het minimum is weggezakt: zo kost een tekort ook in de terugrekening iets en schuift het laden niet naar duurdere kwartieren #}
-            {% set lo = [e0, 0] | min %}
+            {# Rekenrooster van 21 standen van lo tot U. lo is 0, of het tekort als de batterij onder het minimum is weggezakt, min het eigen verbruik in rust over de rest van de planning: zo kost een tekort, ook verder wegzakken tijdens het wachten, in de terugrekening iets en schuift het laden niet naar duurdere kwartieren #}
+            {% set lo = ([e0, 0] | min) - rust * ((n - kw - 1 + rest) * slot_s / 3600) %}
             {% set step = (U - lo) / 20 %}
             {# Het lopende blok telt alleen de kwartieren vanaf nu, het lopende kwartier naar rato van de resterende tijd (rest); voorbije kwartieren tellen niet mee #}
             {% set ns = namespace(hp=[], hk=[], hl=[], pvh=[], dtb=[], VV=[], Vc=[], out=[], en=0) %}
