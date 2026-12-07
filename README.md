@@ -4,7 +4,7 @@ Een slimme laad- en ontlaadstrategie voor Zendure-thuisbatterijen in Home Assist
 
 Versie: 0.3 (30 november 2026). Wijzigingen staan in [CHANGELOG.md](CHANGELOG.md).
 
-![Dashboard: status en de grafiek met prijs, plan en verwachte batterijstand voor vandaag en morgen](screens/planning-status-grafiek.png)
+![Dashboard: grafiek met prijs per modus, batterijstand, zon en verbruik voor vandaag en morgen](screens/planning-status-grafiek.png)
 
 ---
 
