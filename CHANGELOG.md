@@ -8,6 +8,7 @@ Alle wijzigingen aan de batterijstrategie. Het versienummer staat in het bestand
 - Planner: plant geen *Snel opladen* meer als de batterij al vol is.
 - Planner: telt ook het verder wegzakken door het eigen verbruik in rust mee bij een batterij onder het minimum. Daardoor laadt hij ook bij kleine prijsverschillen in de goedkoopste kwartieren.
 - Dashboard, grafiek *Prijs en plan*: gebouwd met echarts-card in plaats van apexcharts-card (dat project wordt niet meer onderhouden). Vier panelen onder elkaar met één tijdas: de prijs per kwartier gekleurd naar de modus met de terugleverprijs als stippellijn, de batterijstand (werkelijk en verwacht) met laden en ontladen per kwartier en de ontlaadlimiet, de verwachte zon en het verbruik, en een strook met de modus. De tooltip toont per kwartier de modus, prijzen, verwachte batterijstand, energiestromen, zon en verbruik. Op een smal scherm weer twee grafieken, Vandaag en Morgen. Installeer **echarts-card** via HACS of de Marketplace; apexcharts-card is niet meer nodig.
+- Dashboard, grafiek *Prijs en plan*: de lijn van de werkelijke batterijstand loopt door als de sensor even onbereikbaar was, in plaats van een gat te tonen.
 - Dashboard, kaart *Verwacht netto resultaat batterij*: rekent bij een batterij onder het minimum weer vanaf de echte beginstand van de dag. Het resultaat viel daardoor te laag uit.
 
 ## 0.3 — 30 november 2026

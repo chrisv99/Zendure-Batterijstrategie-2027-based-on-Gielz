@@ -288,6 +288,7 @@ views:
         echarts_config:
           xAxisIndex: 1
           showSymbol: false
+          connectNulls: true
           tooltip:
             valueFormatter: EVAL:v=>v==null?'-':Math.round(v)+' %'
           areaStyle:
@@ -308,6 +309,7 @@ views:
         echarts_config:
           xAxisIndex: 1
           showSymbol: false
+          connectNulls: true
           tooltip:
             valueFormatter: EVAL:v=>v==null?'-':Math.round(v)+' %'
           areaStyle:
@@ -917,6 +919,7 @@ views:
         echarts_config:
           xAxisIndex: 1
           showSymbol: false
+          connectNulls: true
           tooltip:
             valueFormatter: EVAL:v=>v==null?'-':Math.round(v)+' %'
           areaStyle:
@@ -937,6 +940,7 @@ views:
         echarts_config:
           xAxisIndex: 1
           showSymbol: false
+          connectNulls: true
           tooltip:
             valueFormatter: EVAL:v=>v==null?'-':Math.round(v)+' %'
           areaStyle:
@@ -1544,6 +1548,7 @@ views:
         echarts_config:
           xAxisIndex: 1
           showSymbol: false
+          connectNulls: true
           tooltip:
             valueFormatter: EVAL:v=>v==null?'-':Math.round(v)+' %'
           areaStyle:
@@ -1564,6 +1569,7 @@ views:
         echarts_config:
           xAxisIndex: 1
           showSymbol: false
+          connectNulls: true
           tooltip:
             valueFormatter: EVAL:v=>v==null?'-':Math.round(v)+' %'
           areaStyle:
