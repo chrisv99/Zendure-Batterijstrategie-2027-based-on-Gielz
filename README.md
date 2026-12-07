@@ -49,7 +49,7 @@ Het dashboard is nodig omdat je daar de instellingen invult en het blok Controle
   - Solcast, voor de zonvoorspelling. Gebruikt het attribuut `detailedForecast`.
   - Een meterstand van de zonne-opbrengst.
   - De integratie **Zon** (`sun.sun`), alleen nodig als je de zonbonus aanzet.
-- **apexcharts-card** (HACS of Marketplace), voor de grafiek op het dashboard.
+- **echarts-card** (HACS of Marketplace, `tvcsantos/echarts-card`), voor de grafiek op het dashboard.
 
 ---
 
