@@ -2,7 +2,8 @@
 # Installeren: Instellingen > Dashboards > Dashboard toevoegen > "Nieuw dashboard
 # vanaf nul". Open het dashboard, kies rechtsboven ⋮ > Bewerken > ⋮ > "Ruwe
 # configuratie-editor", vervang alles door de inhoud van dit bestand en sla op.
-# Nodig: echarts-card (HACS) voor de grafiek, batterijstrategie.yaml in
+# Nodig: echarts-card (HACS) voor de grafiek en card-mod (HACS) voor de
+# opmaak van Planning in tijden, batterijstrategie.yaml in
 # /config/packages en de automatiseringen (automatisering_*.yaml). Vul daarna
 # eerst het tabblad Instellingen in; de kaart "Controle" bovenaan laat zien
 # wat nog ontbreekt.
@@ -123,6 +124,7 @@ views:
         type: column
         color: '#378ADD'
         yaxis_id: p
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='C'?p:null]);
         echarts_config:
           stack: p
@@ -145,6 +147,7 @@ views:
         type: column
         color: '#EF9F27'
         yaxis_id: p
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='H'?p:null]);
         echarts_config:
           stack: p
@@ -167,6 +170,7 @@ views:
         type: column
         color: '#5DCAA5'
         yaxis_id: p
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='N'?p:null]);
         echarts_config:
           stack: p
@@ -189,6 +193,7 @@ views:
         type: column
         color: '#A0705A'
         yaxis_id: p
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='O'?p:null]);
         echarts_config:
           stack: p
@@ -211,6 +216,7 @@ views:
         type: column
         color: '#E24B4A'
         yaxis_id: p
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='X'?p:null]);
         echarts_config:
           stack: p
@@ -233,6 +239,7 @@ views:
         type: column
         color: '#B4B2A9'
         yaxis_id: p
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='P'?p:null]);
         echarts_config:
           stack: p
@@ -261,6 +268,7 @@ views:
         show:
           legend_value: false
           in_legend: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const ex=a.export||[];const t0=a.start*1000,iv=a.interval_s*1000;const out=[];ex.forEach((p,i)=>{out.push([t0+i*iv,p]);out.push([t0+(i+1)*iv-1,p]);});return out;
         echarts_config:
           xAxisIndex: 0
@@ -284,7 +292,8 @@ views:
         opacity: 0.25
         stroke_width: 2
         yaxis_id: soc
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const s=(hass.states['sensor.strategie_simulatie'].attributes.soc)||[];const k=plan.indexOf(plan.replace(/^\.+/,'')[0]);return s.map((v,i)=>[t0+i*iv,(plan[i]==='.'&&i<k-1)?null:v]);
+        extend_to: false
+        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const sa=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const s=sa.soc||[];const k=plan.search(/[^.]/);const r=[];if(k<0)return r;let p=sa.soc_start;for(let i=k;i<s.length;i++){if(plan[i]==='.'||s[i]==null)continue;r.push([t0+i*iv,p]);r.push([t0+(i+1)*iv-1,s[i]]);p=s[i];}if(r.length){const __e=new Date().setHours(0,0,0,0)+172800000;const __l=r[r.length-1];if(__l[0]<__e-iv)r.push([__e-1,__l[1]]);}return r;
         echarts_config:
           xAxisIndex: 1
           showSymbol: false
@@ -323,6 +332,7 @@ views:
         show:
           legend_value: false
           in_legend: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['laden_net']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);
         echarts_config:
           xAxisIndex: 1
@@ -345,6 +355,7 @@ views:
         show:
           legend_value: false
           in_legend: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['laden_zon']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);
         echarts_config:
           xAxisIndex: 1
@@ -367,6 +378,7 @@ views:
         show:
           legend_value: false
           in_legend: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['ontladen_huis']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);
         echarts_config:
           xAxisIndex: 1
@@ -389,6 +401,7 @@ views:
         show:
           legend_value: false
           in_legend: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['ontladen_net']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);
         echarts_config:
           xAxisIndex: 1
@@ -414,7 +427,8 @@ views:
         show:
           legend_value: false
           in_legend: false
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const m=parseFloat((hass.states['input_number.zendure_2400_ac_minimaal_toegestaan_laadpercentage']||{}).state);const n=(a.import||[]).length;return isNaN(m)?[]:[[t0,m],[t0+n*iv,m]];
+        extend_to: false
+        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const m=parseFloat((hass.states['input_number.zendure_2400_ac_minimaal_toegestaan_laadpercentage']||{}).state);const n=(a.import||[]).length;return isNaN(m)?[]:[[t0,m],[t0+86400000,m],[t0+172800000-1,m]];
         echarts_config:
           xAxisIndex: 1
           showSymbol: false
@@ -432,6 +446,7 @@ views:
         opacity: 0.45
         stroke_width: 1.5
         yaxis_id: w
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const z=(hass.states['sensor.strategie_invoer'].attributes.zon)||[];return z.map((v,i)=>[t0+i*iv,Math.round(v*4000)]);
         echarts_config:
           xAxisIndex: 2
@@ -448,6 +463,7 @@ views:
         stroke_width: 1.5
         stroke_dash: 4
         yaxis_id: w
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const z=(hass.states['sensor.strategie_invoer'].attributes.verbruik)||[];return z.map((v,i)=>[t0+i*iv,Math.round(v*4000)]);
         echarts_config:
           xAxisIndex: 2
@@ -464,6 +480,7 @@ views:
         show:
           in_legend: false
           legend_value: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='C'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
         echarts_config:
           xAxisIndex: 3
@@ -486,6 +503,7 @@ views:
         show:
           in_legend: false
           legend_value: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='H'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
         echarts_config:
           xAxisIndex: 3
@@ -508,6 +526,7 @@ views:
         show:
           in_legend: false
           legend_value: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='N'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
         echarts_config:
           xAxisIndex: 3
@@ -530,6 +549,7 @@ views:
         show:
           in_legend: false
           legend_value: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='O'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
         echarts_config:
           xAxisIndex: 3
@@ -552,6 +572,7 @@ views:
         show:
           in_legend: false
           legend_value: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='X'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
         echarts_config:
           xAxisIndex: 3
@@ -574,6 +595,7 @@ views:
         show:
           in_legend: false
           legend_value: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='P'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
         echarts_config:
           xAxisIndex: 3
@@ -702,7 +724,7 @@ views:
           trigger: axis
           axisPointer:
             type: line
-          formatter: EVAL:function(ps){if(!Array.isArray(ps))ps=[ps];if(!ps.length)return '';const h=document.querySelector('home-assistant').hass;const st=e=>(h.states[e]||{});const pa=st('sensor.strategie_prijzen').attributes||{};const plan=st('sensor.strategie_plan').state||'';const sm=st('sensor.strategie_simulatie').attributes||{};const inv=st('sensor.strategie_invoer').attributes||{};const t=ps[0].axisValue;const t0=pa.start*1000,iv=pa.interval_s*1000;const i=Math.floor((t-t0)/iv);if(i<0||i>=(pa.import||[]).length)return '';const kl={C:['#378ADD','Snel opladen'],H:['#EF9F27','Alleen slim opladen'],N:['#5DCAA5','Nul op de meter'],O:['#A0705A','Alleen slim ontladen'],X:['#E24B4A','Snel ontladen']};const dot=c=>'<span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:'+c+'"></span>';const row=(c,n,v)=>'<div style="display:flex;justify-content:space-between;gap:16px"><span>'+dot(c)+n+'</span><b>'+v+'</b></div>';const eur=v=>'€ '+Number(v).toFixed(2).replace('.',',')+' /kWh';const kw=v=>(v*4).toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:1})+' kW';const s=new Date(t0+i*iv);const e=new Date(t0+(i+1)*iv);const hm=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});let r='';const m=plan[i];const voorbij=m==='.';r+=row(voorbij?'#B4B2A9':(kl[m]||['#999',m])[0],voorbij?'Voorbij':(kl[m]||['',m])[1],'');r+=row('#888780','Inkoopprijs',eur(pa.import[i]));if(pa.export)r+=row('#E8E8E8','Terugleverprijs',eur(pa.export[i]));if(!voorbij&&sm.soc)r+=row('#7F77DD','Batterij (verwacht)',Math.round(sm.soc[i])+' %');const fl=[['laden_net','#378ADD','Laden van het net'],['laden_zon','#FAC775','Laden van de zon'],['ontladen_huis','#5DCAA5','Ontladen naar huis'],['ontladen_net','#E24B4A','Ontladen naar het net']];if(!voorbij)for(const f of fl){const v=(sm[f[0]]||[])[i];if(v>0)r+=row(f[1],f[2],kw(v));}if(inv.zon)r+=row('#FAC775','Zon',Math.round(inv.zon[i]*4000)+' W');if(inv.verbruik)r+=row('#D4537E','Verbruik',Math.round(inv.verbruik[i]*4000)+' W');const kop=s.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+', '+hm(s)+' – '+hm(e);return '<div style="font-size:12px;min-width:200px"><div style="font-weight:600;margin-bottom:4px">'+kop+'</div>'+r+'</div>';}
+          formatter: EVAL:function(ps){if(!Array.isArray(ps))ps=[ps];if(!ps.length)return '';const h=document.querySelector('home-assistant').hass;const st=e=>(h.states[e]||{});const pa=st('sensor.strategie_prijzen').attributes||{};const plan=st('sensor.strategie_plan').state||'';const sm=st('sensor.strategie_simulatie').attributes||{};const inv=st('sensor.strategie_invoer').attributes||{};const t=ps[0].axisValue;const t0=pa.start*1000,iv=pa.interval_s*1000;const i=Math.floor((t-t0)/iv);if(i<0)return '';const np=i>=(pa.import||[]).length;if(np&&i>=(inv.zon||[]).length)return '';const kl={C:['#378ADD','Snel opladen'],H:['#EF9F27','Alleen slim opladen'],N:['#5DCAA5','Nul op de meter'],O:['#A0705A','Alleen slim ontladen'],X:['#E24B4A','Snel ontladen']};const dot=c=>'<span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:'+c+'"></span>';const row=(c,n,v)=>'<div style="display:flex;justify-content:space-between;gap:16px"><span>'+dot(c)+n+'</span><b>'+v+'</b></div>';const eur=v=>'€ '+Number(v).toFixed(2).replace('.',',')+' /kWh';const kw=v=>(v*4).toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:1})+' kW';const s=new Date(t0+i*iv);const e=new Date(t0+(i+1)*iv);const hm=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});let r='';const m=plan[i];const voorbij=m==='.';if(np){r+=row('#B4B2A9','Nog geen prijzen','');const L=(sm.soc||[]).filter(v=>v!=null);if(L.length)r+=row('#7F77DD','Batterij (verwacht)',Math.round(L[L.length-1])+' %');}else{r+=row(voorbij?'#B4B2A9':(kl[m]||['#999',m])[0],voorbij?'Voorbij':(kl[m]||['',m])[1],'');r+=row('#888780','Inkoopprijs',eur(pa.import[i]));if(pa.export)r+=row('#E8E8E8','Terugleverprijs',eur(pa.export[i]));if(!voorbij&&sm.soc)r+=row('#7F77DD','Batterij (verwacht)',Math.round(sm.soc[i])+' %');}const fl=[['laden_net','#378ADD','Laden van het net'],['laden_zon','#FAC775','Laden van de zon'],['ontladen_huis','#5DCAA5','Ontladen naar huis'],['ontladen_net','#E24B4A','Ontladen naar het net']];if(!voorbij)for(const f of fl){const v=(sm[f[0]]||[])[i];if(v>0)r+=row(f[1],f[2],kw(v));}if(inv.zon)r+=row('#FAC775','Zon',Math.round(inv.zon[i]*4000)+' W');if(inv.verbruik)r+=row('#D4537E','Verbruik',Math.round(inv.verbruik[i]*4000)+' W');const kop=s.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+', '+hm(s)+' – '+hm(e);return '<div style="font-size:12px;min-width:200px"><div style="font-weight:600;margin-bottom:4px">'+kop+'</div>'+r+'</div>';}
         legend:
           bottom: 0
           itemWidth: 10
@@ -754,6 +776,7 @@ views:
         type: column
         color: '#378ADD'
         yaxis_id: p
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='C'?p:null]);
         echarts_config:
           stack: p
@@ -776,6 +799,7 @@ views:
         type: column
         color: '#EF9F27'
         yaxis_id: p
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='H'?p:null]);
         echarts_config:
           stack: p
@@ -798,6 +822,7 @@ views:
         type: column
         color: '#5DCAA5'
         yaxis_id: p
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='N'?p:null]);
         echarts_config:
           stack: p
@@ -820,6 +845,7 @@ views:
         type: column
         color: '#A0705A'
         yaxis_id: p
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='O'?p:null]);
         echarts_config:
           stack: p
@@ -842,6 +868,7 @@ views:
         type: column
         color: '#E24B4A'
         yaxis_id: p
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='X'?p:null]);
         echarts_config:
           stack: p
@@ -864,6 +891,7 @@ views:
         type: column
         color: '#B4B2A9'
         yaxis_id: p
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='P'?p:null]);
         echarts_config:
           stack: p
@@ -892,6 +920,7 @@ views:
         show:
           legend_value: false
           in_legend: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const ex=a.export||[];const t0=a.start*1000,iv=a.interval_s*1000;const out=[];ex.forEach((p,i)=>{out.push([t0+i*iv,p]);out.push([t0+(i+1)*iv-1,p]);});return out;
         echarts_config:
           xAxisIndex: 0
@@ -915,7 +944,8 @@ views:
         opacity: 0.25
         stroke_width: 2
         yaxis_id: soc
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const s=(hass.states['sensor.strategie_simulatie'].attributes.soc)||[];const k=plan.indexOf(plan.replace(/^\.+/,'')[0]);return s.map((v,i)=>[t0+i*iv,(plan[i]==='.'&&i<k-1)?null:v]);
+        extend_to: false
+        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const sa=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const s=sa.soc||[];const k=plan.search(/[^.]/);const r=[];if(k<0)return r;let p=sa.soc_start;for(let i=k;i<s.length;i++){if(plan[i]==='.'||s[i]==null)continue;r.push([t0+i*iv,p]);r.push([t0+(i+1)*iv-1,s[i]]);p=s[i];}return r;
         echarts_config:
           xAxisIndex: 1
           showSymbol: false
@@ -954,6 +984,7 @@ views:
         show:
           legend_value: false
           in_legend: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['laden_net']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);
         echarts_config:
           xAxisIndex: 1
@@ -976,6 +1007,7 @@ views:
         show:
           legend_value: false
           in_legend: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['laden_zon']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);
         echarts_config:
           xAxisIndex: 1
@@ -998,6 +1030,7 @@ views:
         show:
           legend_value: false
           in_legend: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['ontladen_huis']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);
         echarts_config:
           xAxisIndex: 1
@@ -1020,6 +1053,7 @@ views:
         show:
           legend_value: false
           in_legend: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['ontladen_net']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);
         echarts_config:
           xAxisIndex: 1
@@ -1045,7 +1079,8 @@ views:
         show:
           legend_value: false
           in_legend: false
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const m=parseFloat((hass.states['input_number.zendure_2400_ac_minimaal_toegestaan_laadpercentage']||{}).state);const n=(a.import||[]).length;return isNaN(m)?[]:[[t0,m],[t0+n*iv,m]];
+        extend_to: false
+        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const m=parseFloat((hass.states['input_number.zendure_2400_ac_minimaal_toegestaan_laadpercentage']||{}).state);const n=(a.import||[]).length;return isNaN(m)?[]:[[t0,m],[t0+86400000,m],[t0+172800000-1,m]];
         echarts_config:
           xAxisIndex: 1
           showSymbol: false
@@ -1063,6 +1098,7 @@ views:
         opacity: 0.45
         stroke_width: 1.5
         yaxis_id: w
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const z=(hass.states['sensor.strategie_invoer'].attributes.zon)||[];return z.map((v,i)=>[t0+i*iv,Math.round(v*4000)]);
         echarts_config:
           xAxisIndex: 2
@@ -1079,6 +1115,7 @@ views:
         stroke_width: 1.5
         stroke_dash: 4
         yaxis_id: w
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const z=(hass.states['sensor.strategie_invoer'].attributes.verbruik)||[];return z.map((v,i)=>[t0+i*iv,Math.round(v*4000)]);
         echarts_config:
           xAxisIndex: 2
@@ -1095,6 +1132,7 @@ views:
         show:
           in_legend: false
           legend_value: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='C'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
         echarts_config:
           xAxisIndex: 3
@@ -1117,6 +1155,7 @@ views:
         show:
           in_legend: false
           legend_value: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='H'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
         echarts_config:
           xAxisIndex: 3
@@ -1139,6 +1178,7 @@ views:
         show:
           in_legend: false
           legend_value: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='N'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
         echarts_config:
           xAxisIndex: 3
@@ -1161,6 +1201,7 @@ views:
         show:
           in_legend: false
           legend_value: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='O'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
         echarts_config:
           xAxisIndex: 3
@@ -1183,6 +1224,7 @@ views:
         show:
           in_legend: false
           legend_value: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='X'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
         echarts_config:
           xAxisIndex: 3
@@ -1205,6 +1247,7 @@ views:
         show:
           in_legend: false
           legend_value: false
+        extend_to: false
         data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='P'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
         echarts_config:
           xAxisIndex: 3
@@ -1333,7 +1376,7 @@ views:
           trigger: axis
           axisPointer:
             type: line
-          formatter: EVAL:function(ps){if(!Array.isArray(ps))ps=[ps];if(!ps.length)return '';const h=document.querySelector('home-assistant').hass;const st=e=>(h.states[e]||{});const pa=st('sensor.strategie_prijzen').attributes||{};const plan=st('sensor.strategie_plan').state||'';const sm=st('sensor.strategie_simulatie').attributes||{};const inv=st('sensor.strategie_invoer').attributes||{};const t=ps[0].axisValue;const t0=pa.start*1000,iv=pa.interval_s*1000;const i=Math.floor((t-t0)/iv);if(i<0||i>=(pa.import||[]).length)return '';const kl={C:['#378ADD','Snel opladen'],H:['#EF9F27','Alleen slim opladen'],N:['#5DCAA5','Nul op de meter'],O:['#A0705A','Alleen slim ontladen'],X:['#E24B4A','Snel ontladen']};const dot=c=>'<span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:'+c+'"></span>';const row=(c,n,v)=>'<div style="display:flex;justify-content:space-between;gap:16px"><span>'+dot(c)+n+'</span><b>'+v+'</b></div>';const eur=v=>'€ '+Number(v).toFixed(2).replace('.',',')+' /kWh';const kw=v=>(v*4).toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:1})+' kW';const s=new Date(t0+i*iv);const e=new Date(t0+(i+1)*iv);const hm=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});let r='';const m=plan[i];const voorbij=m==='.';r+=row(voorbij?'#B4B2A9':(kl[m]||['#999',m])[0],voorbij?'Voorbij':(kl[m]||['',m])[1],'');r+=row('#888780','Inkoopprijs',eur(pa.import[i]));if(pa.export)r+=row('#E8E8E8','Terugleverprijs',eur(pa.export[i]));if(!voorbij&&sm.soc)r+=row('#7F77DD','Batterij (verwacht)',Math.round(sm.soc[i])+' %');const fl=[['laden_net','#378ADD','Laden van het net'],['laden_zon','#FAC775','Laden van de zon'],['ontladen_huis','#5DCAA5','Ontladen naar huis'],['ontladen_net','#E24B4A','Ontladen naar het net']];if(!voorbij)for(const f of fl){const v=(sm[f[0]]||[])[i];if(v>0)r+=row(f[1],f[2],kw(v));}if(inv.zon)r+=row('#FAC775','Zon',Math.round(inv.zon[i]*4000)+' W');if(inv.verbruik)r+=row('#D4537E','Verbruik',Math.round(inv.verbruik[i]*4000)+' W');const kop=s.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+', '+hm(s)+' – '+hm(e);return '<div style="font-size:12px;min-width:200px"><div style="font-weight:600;margin-bottom:4px">'+kop+'</div>'+r+'</div>';}
+          formatter: EVAL:function(ps){if(!Array.isArray(ps))ps=[ps];if(!ps.length)return '';const h=document.querySelector('home-assistant').hass;const st=e=>(h.states[e]||{});const pa=st('sensor.strategie_prijzen').attributes||{};const plan=st('sensor.strategie_plan').state||'';const sm=st('sensor.strategie_simulatie').attributes||{};const inv=st('sensor.strategie_invoer').attributes||{};const t=ps[0].axisValue;const t0=pa.start*1000,iv=pa.interval_s*1000;const i=Math.floor((t-t0)/iv);if(i<0)return '';const np=i>=(pa.import||[]).length;if(np&&i>=(inv.zon||[]).length)return '';const kl={C:['#378ADD','Snel opladen'],H:['#EF9F27','Alleen slim opladen'],N:['#5DCAA5','Nul op de meter'],O:['#A0705A','Alleen slim ontladen'],X:['#E24B4A','Snel ontladen']};const dot=c=>'<span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:'+c+'"></span>';const row=(c,n,v)=>'<div style="display:flex;justify-content:space-between;gap:16px"><span>'+dot(c)+n+'</span><b>'+v+'</b></div>';const eur=v=>'€ '+Number(v).toFixed(2).replace('.',',')+' /kWh';const kw=v=>(v*4).toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:1})+' kW';const s=new Date(t0+i*iv);const e=new Date(t0+(i+1)*iv);const hm=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});let r='';const m=plan[i];const voorbij=m==='.';if(np){r+=row('#B4B2A9','Nog geen prijzen','');const L=(sm.soc||[]).filter(v=>v!=null);if(L.length)r+=row('#7F77DD','Batterij (verwacht)',Math.round(L[L.length-1])+' %');}else{r+=row(voorbij?'#B4B2A9':(kl[m]||['#999',m])[0],voorbij?'Voorbij':(kl[m]||['',m])[1],'');r+=row('#888780','Inkoopprijs',eur(pa.import[i]));if(pa.export)r+=row('#E8E8E8','Terugleverprijs',eur(pa.export[i]));if(!voorbij&&sm.soc)r+=row('#7F77DD','Batterij (verwacht)',Math.round(sm.soc[i])+' %');}const fl=[['laden_net','#378ADD','Laden van het net'],['laden_zon','#FAC775','Laden van de zon'],['ontladen_huis','#5DCAA5','Ontladen naar huis'],['ontladen_net','#E24B4A','Ontladen naar het net']];if(!voorbij)for(const f of fl){const v=(sm[f[0]]||[])[i];if(v>0)r+=row(f[1],f[2],kw(v));}if(inv.zon)r+=row('#FAC775','Zon',Math.round(inv.zon[i]*4000)+' W');if(inv.verbruik)r+=row('#D4537E','Verbruik',Math.round(inv.verbruik[i]*4000)+' W');const kop=s.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+', '+hm(s)+' – '+hm(e);return '<div style="font-size:12px;min-width:200px"><div style="font-weight:600;margin-bottom:4px">'+kop+'</div>'+r+'</div>';}
         legend:
           show: false
     - type: heading
@@ -1383,7 +1426,8 @@ views:
         type: column
         color: '#378ADD'
         yaxis_id: p
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='C'?p:null]);
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='C'?p:null]);})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           stack: p
           barCategoryGap: 15%
@@ -1405,7 +1449,8 @@ views:
         type: column
         color: '#EF9F27'
         yaxis_id: p
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='H'?p:null]);
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='H'?p:null]);})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           stack: p
           barCategoryGap: 15%
@@ -1427,7 +1472,8 @@ views:
         type: column
         color: '#5DCAA5'
         yaxis_id: p
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='N'?p:null]);
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='N'?p:null]);})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           stack: p
           barCategoryGap: 15%
@@ -1449,7 +1495,8 @@ views:
         type: column
         color: '#A0705A'
         yaxis_id: p
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='O'?p:null]);
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='O'?p:null]);})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           stack: p
           barCategoryGap: 15%
@@ -1471,7 +1518,8 @@ views:
         type: column
         color: '#E24B4A'
         yaxis_id: p
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='X'?p:null]);
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='X'?p:null]);})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           stack: p
           barCategoryGap: 15%
@@ -1493,7 +1541,8 @@ views:
         type: column
         color: '#B4B2A9'
         yaxis_id: p
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='P'?p:null]);
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const md=i=>plan[i]==='.'?'P':plan[i];return imp.map((p,i)=>[t0+i*iv+iv/2, md(i)==='P'?p:null]);})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           stack: p
           barCategoryGap: 15%
@@ -1521,7 +1570,8 @@ views:
         show:
           legend_value: false
           in_legend: false
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const ex=a.export||[];const t0=a.start*1000,iv=a.interval_s*1000;const out=[];ex.forEach((p,i)=>{out.push([t0+i*iv,p]);out.push([t0+(i+1)*iv-1,p]);});return out;
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const ex=a.export||[];const t0=a.start*1000,iv=a.interval_s*1000;const out=[];ex.forEach((p,i)=>{out.push([t0+i*iv,p]);out.push([t0+(i+1)*iv-1,p]);});return out;})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           xAxisIndex: 0
           showSymbol: false
@@ -1544,7 +1594,8 @@ views:
         opacity: 0.25
         stroke_width: 2
         yaxis_id: soc
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const s=(hass.states['sensor.strategie_simulatie'].attributes.soc)||[];const k=plan.indexOf(plan.replace(/^\.+/,'')[0]);return s.map((v,i)=>[t0+i*iv,(plan[i]==='.'&&i<k-1)?null:v]);
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;const __r=((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const sa=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const s=sa.soc||[];const k=plan.search(/[^.]/);const r=[];if(k<0)return r;let p=sa.soc_start;for(let i=k;i<s.length;i++){if(plan[i]==='.'||s[i]==null)continue;r.push([t0+i*iv,p]);r.push([t0+(i+1)*iv-1,s[i]]);p=s[i];}return r;})()||[]);const __f=__r.filter(p=>p[0]>=__m);if(__f.length||!__r.length)return __f;const __v=__r[__r.length-1][1];return [[__m,__v],[__m+86399999,__v]];
         echarts_config:
           xAxisIndex: 1
           showSymbol: false
@@ -1583,7 +1634,8 @@ views:
         show:
           legend_value: false
           in_legend: false
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['laden_net']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['laden_net']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           xAxisIndex: 1
           stack: f
@@ -1605,7 +1657,8 @@ views:
         show:
           legend_value: false
           in_legend: false
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['laden_zon']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['laden_zon']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           xAxisIndex: 1
           stack: f
@@ -1627,7 +1680,8 @@ views:
         show:
           legend_value: false
           in_legend: false
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['ontladen_huis']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['ontladen_huis']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           xAxisIndex: 1
           stack: f
@@ -1649,7 +1703,8 @@ views:
         show:
           legend_value: false
           in_legend: false
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['ontladen_net']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const d=sm['ontladen_net']||[];return d.map((v,i)=>[t0+i*iv+iv/2,v>0?v*4:null]);})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           xAxisIndex: 1
           stack: f
@@ -1674,7 +1729,8 @@ views:
         show:
           legend_value: false
           in_legend: false
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const m=parseFloat((hass.states['input_number.zendure_2400_ac_minimaal_toegestaan_laadpercentage']||{}).state);const n=(a.import||[]).length;return isNaN(m)?[]:[[t0,m],[t0+n*iv,m]];
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const sm=(hass.states['sensor.strategie_simulatie']||{}).attributes||{};const m=parseFloat((hass.states['input_number.zendure_2400_ac_minimaal_toegestaan_laadpercentage']||{}).state);const n=(a.import||[]).length;return isNaN(m)?[]:[[t0,m],[t0+86400000,m],[t0+172800000-1,m]];})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           xAxisIndex: 1
           showSymbol: false
@@ -1692,7 +1748,8 @@ views:
         opacity: 0.45
         stroke_width: 1.5
         yaxis_id: w
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const z=(hass.states['sensor.strategie_invoer'].attributes.zon)||[];return z.map((v,i)=>[t0+i*iv,Math.round(v*4000)]);
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const z=(hass.states['sensor.strategie_invoer'].attributes.zon)||[];return z.map((v,i)=>[t0+i*iv,Math.round(v*4000)]);})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           xAxisIndex: 2
           showSymbol: false
@@ -1708,7 +1765,8 @@ views:
         stroke_width: 1.5
         stroke_dash: 4
         yaxis_id: w
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const z=(hass.states['sensor.strategie_invoer'].attributes.verbruik)||[];return z.map((v,i)=>[t0+i*iv,Math.round(v*4000)]);
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const t0=a.start*1000,iv=a.interval_s*1000;const z=(hass.states['sensor.strategie_invoer'].attributes.verbruik)||[];return z.map((v,i)=>[t0+i*iv,Math.round(v*4000)]);})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           xAxisIndex: 2
           showSymbol: false
@@ -1724,7 +1782,8 @@ views:
         show:
           in_legend: false
           legend_value: false
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='C'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='C'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           xAxisIndex: 3
           showSymbol: false
@@ -1746,7 +1805,8 @@ views:
         show:
           in_legend: false
           legend_value: false
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='H'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='H'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           xAxisIndex: 3
           showSymbol: false
@@ -1768,7 +1828,8 @@ views:
         show:
           in_legend: false
           legend_value: false
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='N'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='N'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           xAxisIndex: 3
           showSymbol: false
@@ -1790,7 +1851,8 @@ views:
         show:
           in_legend: false
           legend_value: false
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='O'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='O'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           xAxisIndex: 3
           showSymbol: false
@@ -1812,7 +1874,8 @@ views:
         show:
           in_legend: false
           legend_value: false
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='X'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='X'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           xAxisIndex: 3
           showSymbol: false
@@ -1834,7 +1897,8 @@ views:
         show:
           in_legend: false
           legend_value: false
-        data_generator: const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='P'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;
+        extend_to: false
+        data_generator: const __m=new Date().setHours(0,0,0,0)+86400000;return ((()=>{const a=(hass.states['sensor.strategie_prijzen']||{}).attributes||{};const imp=a.import||[];const plan=(hass.states['sensor.strategie_plan']||{}).state||'';const t0=a.start*1000,iv=a.interval_s*1000;const out=[];imp.forEach((p,i)=>{const md=plan[i]==='.'?'P':plan[i];const v=md==='P'?1:null;out.push([t0+i*iv,v]);out.push([t0+(i+1)*iv,v]);});return out;})()||[]).filter(p=>p[0]>=__m);
         echarts_config:
           xAxisIndex: 3
           showSymbol: false
@@ -1924,6 +1988,8 @@ views:
           boundaryGap: false
         yAxis:
         - gridIndex: 0
+          min: "EVAL:()=>{const a=document.querySelector('home-assistant').hass.states['sensor.strategie_prijzen'].attributes;const t1=new Date().setHours(0,0,0,0)+86400000;const t0=a.start*1000,iv=a.interval_s*1000;let v=(a.import||[]).concat(a.export||[]).filter((p,i,arr)=>t0+(i%(a.import||[]).length)*iv>=t1);if(!v.length)v=(a.import||[]).concat(a.export||[]);return Math.min(0,Math.floor(Math.min(...v)*10)/10);}"
+          max: "EVAL:()=>{const a=document.querySelector('home-assistant').hass.states['sensor.strategie_prijzen'].attributes;const t1=new Date().setHours(0,0,0,0)+86400000;const t0=a.start*1000,iv=a.interval_s*1000;let v=(a.import||[]).concat(a.export||[]).filter((p,i,arr)=>t0+(i%(a.import||[]).length)*iv>=t1);if(!v.length)v=(a.import||[]).concat(a.export||[]);return Math.ceil(Math.max(0.1,...v)*10)/10;}"
           name: ''
           axisLabel:
             formatter: EVAL:v=>'€ '+v.toFixed(2).replace('.',',')
@@ -1962,7 +2028,7 @@ views:
           trigger: axis
           axisPointer:
             type: line
-          formatter: EVAL:function(ps){if(!Array.isArray(ps))ps=[ps];if(!ps.length)return '';const h=document.querySelector('home-assistant').hass;const st=e=>(h.states[e]||{});const pa=st('sensor.strategie_prijzen').attributes||{};const plan=st('sensor.strategie_plan').state||'';const sm=st('sensor.strategie_simulatie').attributes||{};const inv=st('sensor.strategie_invoer').attributes||{};const t=ps[0].axisValue;const t0=pa.start*1000,iv=pa.interval_s*1000;const i=Math.floor((t-t0)/iv);if(i<0||i>=(pa.import||[]).length)return '';const kl={C:['#378ADD','Snel opladen'],H:['#EF9F27','Alleen slim opladen'],N:['#5DCAA5','Nul op de meter'],O:['#A0705A','Alleen slim ontladen'],X:['#E24B4A','Snel ontladen']};const dot=c=>'<span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:'+c+'"></span>';const row=(c,n,v)=>'<div style="display:flex;justify-content:space-between;gap:16px"><span>'+dot(c)+n+'</span><b>'+v+'</b></div>';const eur=v=>'€ '+Number(v).toFixed(2).replace('.',',')+' /kWh';const kw=v=>(v*4).toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:1})+' kW';const s=new Date(t0+i*iv);const e=new Date(t0+(i+1)*iv);const hm=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});let r='';const m=plan[i];const voorbij=m==='.';r+=row(voorbij?'#B4B2A9':(kl[m]||['#999',m])[0],voorbij?'Voorbij':(kl[m]||['',m])[1],'');r+=row('#888780','Inkoopprijs',eur(pa.import[i]));if(pa.export)r+=row('#E8E8E8','Terugleverprijs',eur(pa.export[i]));if(!voorbij&&sm.soc)r+=row('#7F77DD','Batterij (verwacht)',Math.round(sm.soc[i])+' %');const fl=[['laden_net','#378ADD','Laden van het net'],['laden_zon','#FAC775','Laden van de zon'],['ontladen_huis','#5DCAA5','Ontladen naar huis'],['ontladen_net','#E24B4A','Ontladen naar het net']];if(!voorbij)for(const f of fl){const v=(sm[f[0]]||[])[i];if(v>0)r+=row(f[1],f[2],kw(v));}if(inv.zon)r+=row('#FAC775','Zon',Math.round(inv.zon[i]*4000)+' W');if(inv.verbruik)r+=row('#D4537E','Verbruik',Math.round(inv.verbruik[i]*4000)+' W');const kop=s.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+', '+hm(s)+' – '+hm(e);return '<div style="font-size:12px;min-width:200px"><div style="font-weight:600;margin-bottom:4px">'+kop+'</div>'+r+'</div>';}
+          formatter: EVAL:function(ps){if(!Array.isArray(ps))ps=[ps];if(!ps.length)return '';const h=document.querySelector('home-assistant').hass;const st=e=>(h.states[e]||{});const pa=st('sensor.strategie_prijzen').attributes||{};const plan=st('sensor.strategie_plan').state||'';const sm=st('sensor.strategie_simulatie').attributes||{};const inv=st('sensor.strategie_invoer').attributes||{};const t=ps[0].axisValue;const t0=pa.start*1000,iv=pa.interval_s*1000;const i=Math.floor((t-t0)/iv);if(i<0)return '';const np=i>=(pa.import||[]).length;if(np&&i>=(inv.zon||[]).length)return '';const kl={C:['#378ADD','Snel opladen'],H:['#EF9F27','Alleen slim opladen'],N:['#5DCAA5','Nul op de meter'],O:['#A0705A','Alleen slim ontladen'],X:['#E24B4A','Snel ontladen']};const dot=c=>'<span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:'+c+'"></span>';const row=(c,n,v)=>'<div style="display:flex;justify-content:space-between;gap:16px"><span>'+dot(c)+n+'</span><b>'+v+'</b></div>';const eur=v=>'€ '+Number(v).toFixed(2).replace('.',',')+' /kWh';const kw=v=>(v*4).toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:1})+' kW';const s=new Date(t0+i*iv);const e=new Date(t0+(i+1)*iv);const hm=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});let r='';const m=plan[i];const voorbij=m==='.';if(np){r+=row('#B4B2A9','Nog geen prijzen','');const L=(sm.soc||[]).filter(v=>v!=null);if(L.length)r+=row('#7F77DD','Batterij (verwacht)',Math.round(L[L.length-1])+' %');}else{r+=row(voorbij?'#B4B2A9':(kl[m]||['#999',m])[0],voorbij?'Voorbij':(kl[m]||['',m])[1],'');r+=row('#888780','Inkoopprijs',eur(pa.import[i]));if(pa.export)r+=row('#E8E8E8','Terugleverprijs',eur(pa.export[i]));if(!voorbij&&sm.soc)r+=row('#7F77DD','Batterij (verwacht)',Math.round(sm.soc[i])+' %');}const fl=[['laden_net','#378ADD','Laden van het net'],['laden_zon','#FAC775','Laden van de zon'],['ontladen_huis','#5DCAA5','Ontladen naar huis'],['ontladen_net','#E24B4A','Ontladen naar het net']];if(!voorbij)for(const f of fl){const v=(sm[f[0]]||[])[i];if(v>0)r+=row(f[1],f[2],kw(v));}if(inv.zon)r+=row('#FAC775','Zon',Math.round(inv.zon[i]*4000)+' W');if(inv.verbruik)r+=row('#D4537E','Verbruik',Math.round(inv.verbruik[i]*4000)+' W');const kop=s.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+', '+hm(s)+' – '+hm(e);return '<div style="font-size:12px;min-width:200px"><div style="font-weight:600;margin-bottom:4px">'+kop+'</div>'+r+'</div>';}
         legend:
           show: false
     - type: markdown
@@ -1974,43 +2040,103 @@ views:
     - heading: Planning in tijden
       icon: mdi:format-list-bulleted
       type: heading
-    - content: |-
-        {% set pz = 'sensor.strategie_prijzen' %}
-        {% set t0p = state_attr(pz, 'start') %}{% set ivp = state_attr(pz, 'interval_s') %}
-        {% set sb = namespace(s=[]) %}{% for i in range((state_attr(pz, 'import') or []) | length) %}{% set sb.s = sb.s + [{'start': t0p + i * ivp, 'end': t0p + (i + 1) * ivp}] %}{% endfor %}{% set slots = sb.s %}
-        {% set sm = 'sensor.strategie_simulatie' %}
-        {% set plan = states('sensor.strategie_plan') %}
-        {% set rk = state_attr(sm, 'reeks') or [] %}
-        {% set lnet = state_attr(sm, 'laden_net') or [] %}
-        {% set sp = state_attr('sensor.strategie_simulatie', 'soc') or [] %}
-        {% set ok = (sp | length) == (plan | length) %}
+    - card_mod:
+        style:
+          ha-markdown$: |
+            h4 { margin: 18px 0 6px; font-size: 1.05em; }
+            blockquote { border: none; border-left: 5px solid #888; border-radius: 12px; background: rgba(127,127,127,0.10); padding: 10px 14px 10px 14px; margin: 0 0 8px 0; line-height: 1.5; }
+            blockquote:has(font[color="#378ADD"]) { border-left-color: #378ADD; }
+            blockquote:has(font[color="#EF9F27"]) { border-left-color: #EF9F27; }
+            blockquote:has(font[color="#E24B4A"]) { border-left-color: #E24B4A; }
+            blockquote:has(font[color="#A0705A"]) { border-left-color: #A0705A; }
+            blockquote:has(font[color="#5DCAA5"]) { border-left-color: #5DCAA5; }
+            blockquote:has(mark) { background: rgba(127,127,127,0.18); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15); }
+            blockquote ha-icon { --mdc-icon-size: 20px; vertical-align: -4px; margin-right: 4px; }
+            blockquote small { opacity: 0.85; }
+            blockquote font[color="#7F77DD"], blockquote font[color="#5a5870"] { display: inline-block; height: 8px; line-height: 8px; font-size: 8px; letter-spacing: 0; overflow: hidden; vertical-align: 1px; color: transparent; }
+            blockquote font[color="#7F77DD"] { background: #7F77DD; border-radius: 4px 0 0 4px; }
+            blockquote font[color="#5a5870"] { background: rgba(127,127,127,0.30); border-radius: 0 4px 4px 0; }
+            blockquote font[color="#7F77DD"]:empty { display: none; }
+            blockquote font[color="#5a5870"]:empty { display: none; }
+            mark { background: var(--primary-color); color: var(--text-primary-color, #fff); border-radius: 10px; padding: 1px 8px; font-size: 0.75em; font-weight: 600; vertical-align: 2px; }
+      content: |-
+        {% set pz = 'sensor.strategie_prijzen' %}{% set sm = 'sensor.strategie_simulatie' %}
+        {% set pi = state_attr(pz, 'import') or [] %}{% set pe = state_attr(pz, 'export') or [] %}
+        {% set t0 = state_attr(pz, 'start') %}{% set iv = state_attr(pz, 'interval_s') %}
+        {% set plan = states('sensor.strategie_plan') %}{% set n = pi | length %}
+        {% set gc = state_attr(sm, 'laden_net') or [] %}{% set sc = state_attr(sm, 'laden_zon') or [] %}
+        {% set ud = state_attr(sm, 'ontladen_huis') or [] %}{% set xd = state_attr(sm, 'ontladen_net') or [] %}
+        {% set sp = state_attr(sm, 'soc') or [] %}{% set rk = state_attr(sm, 'reeks') or [] %}
+        {% set eta_l = states('input_number.strategie_rendement_laden') | float(92) / 100 %}
+        {% set eta_o = states('input_number.strategie_rendement_ontladen') | float(92) / 100 %}
+        {% set wear = states('input_number.strategie_slijtagekosten') | float(0) %}
+        {% set ed = states('input_number.strategie_eigen_verbruik_batterij') | float(0) / 1000 * (iv or 900) / 3600 %}
+        {% set cap = state_attr('sensor.zendure_2400_ac_indicatie_benodigde_energie', 'totale_capaciteit_kwh') | float(0) %}
+        {% set minsoc = states('input_number.zendure_2400_ac_minimaal_toegestaan_laadpercentage') | float(0) %}
         {% set mr = states.input_number.strategie_vermogen_bij_reeks is not none %}
-        {% set pin = states('input_number.strategie_laadvermogen_planning' if mr else 'input_number.zendure_2400_ac_max_oplaadvermogen') | float %}
-        {% set pout = states('input_number.strategie_ontlaadvermogen_planning' if mr else 'input_number.zendure_2400_ac_max_ontlaadvermogen') | float %}
-        {% set prk = (states('input_number.strategie_vermogen_bij_reeks') | float) if mr else pin %}
-        {% set soc_nu = states('sensor.zendure_2400_ac_laadpercentage') | float | round(0) | int %}
-        {% set nowts = now().timestamp() %}
-        {% set vandaag = now().strftime('%Y-%m-%d') %}
+        {% set pin = states('input_number.strategie_laadvermogen_planning' if mr else 'input_number.zendure_2400_ac_max_oplaadvermogen') | float(0) %}
+        {% set pout = states('input_number.strategie_ontlaadvermogen_planning' if mr else 'input_number.zendure_2400_ac_max_ontlaadvermogen') | float(0) %}
+        {% set prk = (states('input_number.strategie_vermogen_bij_reeks') | float(0)) if mr else pin %}
+        {% set soc_nu = states('sensor.zendure_2400_ac_laadpercentage') | float(0) | round(0) | int %}
+        {% set nowts = now().timestamp() %}{% set vandaag = now().strftime('%Y-%m-%d') %}
+        {% set ok = n >= 2 and (plan | length) == n and (gc | length) == n and (sp | length) == n and state_attr(sm, 'start') == t0 and cap > 0 %}
+        {% set info = {'C': ['#378ADD', 'mdi:transmission-tower-import', 'Laden van het net', 'Snel opladen'], 'H': ['#EF9F27', 'mdi:solar-power-variant', 'Alleen laden', 'Alleen slim opladen'], 'X': ['#E24B4A', 'mdi:transmission-tower-export', 'Terugleveren aan het net', 'Snel ontladen'], 'O': ['#A0705A', 'mdi:home-battery', 'Alleen ontladen', 'Alleen slim ontladen'], 'N': ['#5DCAA5', 'mdi:scale-balance', 'Nul op de meter', 'Nul op de meter']} %}
         {% set dn = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'] %}
-        {% set info = {'C': ['🔵', 'Laden van het net', 'Snel opladen'], 'H': ['🟠', 'Alleen laden', 'Alleen slim opladen'], 'X': ['🔴', 'Terugleveren aan het net', 'Snel ontladen'], 'O': ['🟤', 'Alleen ontladen', 'Alleen slim ontladen'], 'N': ['🟢', 'Nul op de meter', 'Nul op de meter']} %}
+        {% macro eur(x) %}{{ '€ ' ~ ('%.2f' | format(x)) | replace('.', ',') | replace('-', '−') }}{% endmacro %}
+        {% macro kwh(x) %}{{ ('%.1f' | format(x)) | replace('.', ',') }} kWh{% endmacro %}
+        {% macro tijd(i) %}{{ (t0 + i * iv) | timestamp_custom('%H:%M') }}{% endmacro %}
+        {% macro dag(i) %}{% set d = (t0 + i * iv) | timestamp_custom('%Y-%m-%d') %}{{ '' if d == vandaag else 'morgen ' }}{% endmacro %}
         {% macro duur(s) %}{% set m = (s / 60) | round(0) | int %}{% set h = m // 60 %}{% set r = m % 60 %}{{ ((h ~ ' u') if h > 0 else '') ~ (' ' if h > 0 and r > 0 else '') ~ ((r ~ ' min') if r > 0 else '') }}{% endmacro %}
-        {% macro bar(p) %}{% set f = ((p | float(0)) / 10) | round(0) | int %}{{ '▰' * f ~ '▱' * (10 - f) }}{% endmacro %}
+        {% macro bar(p) %}{% set k = ((p | float(0)) / 5) | round(0) | int %}<font color="#7F77DD">{{ '━' * k }}</font><font color="#5a5870">{{ '━' * (20 - k) }}</font>{% endmacro %}
+        {% macro periode(a, b) %}{% if a == b %}om {{ dag(a) }}{{ tijd(a) }}{% else %}{{ dag(a) }}{{ tijd(a) }}–{{ tijd(b + 1) }}{% endif %}{% endmacro %}
+        {# Energie volgen door de batterij: wat het eerst geladen is, gaat er het eerst weer uit #}
+        {% set f = namespace(lots=[], tek=0, ev=[], start=true) %}
+        {% if ok %}{% for t in range(n) %}{% if plan[t] != '.' %}
+        {% if f.start %}{% set f.start = false %}{% set e0 = cap * ((sp[t - 1] if t > 0 and sp[t - 1] is not none else state_attr(sm, 'soc_start')) - minsoc) / 100 %}{% if e0 > 0 %}{% set f.lots = [{'src': -1, 'e': e0, 'c': none}] %}{% else %}{% set f.tek = -e0 %}{% endif %}{% endif %}
+        {% for bron in [[gc[t], pi[t]], [sc[t], pe[t]]] %}{% set e = bron[0] * eta_l %}{% if e > 0.0001 %}{% set vul = [e, f.tek] | min %}{% set f.tek = f.tek - vul %}{% if e - vul > 0.0001 %}{% set f.lots = f.lots + [{'src': t, 'e': e - vul, 'c': bron[1] / (eta_l * eta_o) + wear}] %}{% endif %}{% endif %}{% endfor %}
+        {% for uit in [[ud[t], pi[t], 'h'], [xd[t], pe[t], 'x'], [ed * eta_o, 0, '']] %}{% set q = namespace(rest=uit[0] / eta_o) %}{% for k in range(8) %}{% if q.rest > 0.0001 and f.lots %}{% set lot = f.lots[0] %}{% set neem = [lot.e, q.rest] | min %}{% if uit[2] %}{% set f.ev = f.ev + [{'src': lot.src, 'dst': t, 'ac': neem * eta_o, 'c': lot.c, 'v': uit[1], 'k': uit[2]}] %}{% endif %}{% set q.rest = q.rest - neem %}{% if lot.e - neem > 0.0001 %}{% set f.lots = [{'src': lot.src, 'e': lot.e - neem, 'c': lot.c}] + f.lots[1:] %}{% else %}{% set f.lots = f.lots[1:] %}{% endif %}{% endif %}{% endfor %}{% endfor %}
+        {% endif %}{% endfor %}{% endif %}
+        {# Blokken: aaneengesloten kwartieren met dezelfde modus #}
         {% set ns = namespace(cur='.', start=0, blocks=[]) %}
-        {% if (slots | length) >= 2 and (plan | length) == (slots | length) %}{% for ch in plan + '.' %}{% set i = loop.index0 %}{% if ch != ns.cur %}{% if ns.cur in info %}{% set a = slots[ns.start].start %}{% set b = slots[i - 1].end %}{% if b > nowts %}{% set uren = (b - a) / 3600 %}{% set inr = rk[ns.start] if ns.start < (rk | length) else false %}{% set pinx = ([pin, prk] | min) if inr else pin %}{% set poutx = ([pout, prk] | min) if inr else pout %}{% if ns.cur == 'C' %}{% set det = (pinx | int) ~ ' W · ca. ' ~ (('%.1f' | format(lnet[ns.start:i] | sum)) | replace('.', ',')) ~ ' kWh uit het net' %}{% elif ns.cur == 'H' %}{% set det = 'alleen laden met zonne-overschot, niet ontladen' %}{% elif ns.cur == 'O' %}{% set det = 'batterij dekt alleen tekort, zonne-overschot gaat naar het net' %}{% elif ns.cur == 'X' %}{% set det = 'max. ' ~ (poutx | int) ~ ' W naar het net' %}{% else %}{% set det = 'batterij volgt verbruik en zonne-overschot' %}{% endif %}{% set p0 = none %}{% set p1 = none %}{% if ok %}{% set v0 = sp[ns.start - 1] if ns.start > 0 else none %}{% set v1 = sp[i - 1] %}{% set p0 = (v0 | round(0) | int) if v0 is not none else soc_nu %}{% set p1 = (v1 | round(0) | int) if v1 is not none else none %}{% endif %}{% set ns.blocks = ns.blocks + [{'m': ns.cur, 'a': a, 'b': b, 'det': det, 'p0': p0, 'p1': p1}] %}{% endif %}{% endif %}{% set ns.cur = ch %}{% set ns.start = i %}{% endif %}{% endfor %}{% endif %}
-        {% set q = namespace(nu=none, na=none) %}{% for blk in ns.blocks %}{% if q.nu is none and blk.a <= nowts and nowts < blk.b %}{% set q.nu = blk %}{% elif q.nu is not none and q.na is none %}{% set q.na = blk %}{% endif %}{% endfor %}
-        {% if q.nu %}{% set x = info[q.nu.m] %}<ha-alert alert-type="info" title="Nu: {{ x[0] }} {{ x[1] }}">Tot {{ q.nu.b | timestamp_custom('%H:%M') }} · modus {{ x[2] }} · batterij nu {{ soc_nu }}%{% if q.nu.p1 is not none %}, verwacht {{ q.nu.p1 }}% om {{ q.nu.b | timestamp_custom('%H:%M') }}{% endif %}.{% if q.na %} Daarna: {{ info[q.na.m][0] }} {{ info[q.na.m][1] | lower }} ({{ q.na.a | timestamp_custom('%H:%M') }} – {{ q.na.b | timestamp_custom('%H:%M') }}).{% endif %}</ha-alert>{% else %}Batterij nu: **{{ soc_nu }}%**{% endif %}
-
+        {% if ok %}{% for ch in plan + '.' %}{% set i = loop.index0 %}{% if ch != ns.cur %}{% if ns.cur in info and t0 + i * iv > nowts %}{% set ns.blocks = ns.blocks + [{'m': ns.cur, 's': ns.start, 'e': i}] %}{% endif %}{% set ns.cur = ch %}{% set ns.start = i %}{% endif %}{% endfor %}{% endif %}
         {% if not ns.blocks %}Geen planning beschikbaar.{% endif %}
-        {% for dag in ns.blocks | map(attribute='a') | map('timestamp_custom', '%Y-%m-%d') | unique | list %}{% set dt = strptime(dag, '%Y-%m-%d') %}
-        #### {{ 'Vandaag' if dag == vandaag else 'Morgen' }} · {{ dn[dt.weekday()] }} {{ dt.strftime('%d-%m') }}
-
-        | | Tijd | Wat doet de batterij | Batterij |
-        |:-:|:--|:--|:--|
-        {% for blk in ns.blocks if (blk.a | timestamp_custom('%Y-%m-%d')) == dag %}{% set x = info[blk.m] %}{% set isnu = q.nu is not none and blk.a == q.nu.a %}| {{ x[0] }} | {{ '**▶ nu** ' if isnu else '' }}**{{ blk.a | timestamp_custom('%H:%M') }} – {{ blk.b | timestamp_custom('%H:%M') }}**<br>{{ duur(blk.b - blk.a) }} | **{{ x[1] }}**<br>{{ blk.det }}{{ (' · *modus ' ~ x[2] ~ '*') if x[2] != x[1] else '' }} | {% if blk.p1 is not none %}{{ blk.p0 }}% → **{{ blk.p1 }}%**<br>{{ bar(blk.p1) }}{% else %}–{% endif %} |
+        {% set dagen = namespace(laatst='') %}
+        {% for blk in ns.blocks %}{% set s = blk.s %}{% set e = blk.e %}{% set x = info[blk.m] %}
+        {% set a = t0 + s * iv %}{% set b = t0 + e * iv %}{% set isnu = a <= nowts < b %}
+        {% set d = a | timestamp_custom('%Y-%m-%d') %}{% if d != dagen.laatst %}{% set dagen.laatst = d %}{% set dt = strptime(d, '%Y-%m-%d') %}
+        #### {{ 'Vandaag' if d == vandaag else 'Morgen' }} · {{ dn[dt.weekday()] }} {{ dt.strftime('%d-%m') }}
+        {% endif %}
+        {% set idx = range(s, e) | list %}
+        {% set g_net = namespace(v=0, p=0) %}{% set g_zon = namespace(v=0) %}{% set g_h = namespace(v=0) %}{% set g_x = namespace(v=0, p=0) %}{% set g_pi = namespace(v=0) %}
+        {% for t in idx %}{% set g_net.v = g_net.v + gc[t] %}{% set g_net.p = g_net.p + gc[t] * pi[t] %}{% set g_zon.v = g_zon.v + sc[t] %}{% set g_h.v = g_h.v + ud[t] %}{% set g_x.v = g_x.v + xd[t] %}{% set g_x.p = g_x.p + xd[t] * pe[t] %}{% set g_pi.v = g_pi.v + pi[t] %}{% endfor %}
+        {% set pi_gem = g_pi.v / (idx | length) %}
+        {% set uit_ev = f.ev | selectattr('src', 'ge', s) | selectattr('src', 'lt', e) | list %}
+        {% set in_ev = f.ev | selectattr('dst', 'ge', s) | selectattr('dst', 'lt', e) | list %}
+        {% set later_ev = f.ev | selectattr('src', 'lt', e) | selectattr('dst', 'ge', e) | list %}
+        {% set u = namespace(ac=0, v=0, c=0) %}{% for ev in uit_ev %}{% set u.ac = u.ac + ev.ac %}{% set u.v = u.v + ev.ac * ev.v %}{% set u.c = u.c + ev.ac * ev.c %}{% endfor %}
+        {% set w = namespace(ac=0, v=0, kac=0, kc=0, kv=0) %}{% for ev in in_ev %}{% set w.ac = w.ac + ev.ac %}{% set w.v = w.v + ev.ac * ev.v %}{% if ev.c is not none %}{% set w.kac = w.kac + ev.ac %}{% set w.kc = w.kc + ev.ac * ev.c %}{% set w.kv = w.kv + ev.ac * ev.v %}{% endif %}{% endfor %}
+        {% set l = namespace(ac=0, v=0) %}{% for ev in later_ev %}{% set l.ac = l.ac + ev.ac %}{% set l.v = l.v + ev.ac * ev.v %}{% endfor %}
+        {% set rest = (f.lots | selectattr('src', 'ge', s) | selectattr('src', 'lt', e) | map(attribute='e') | sum) * eta_o %}
+        {% set inr = rk[s] if s < (rk | length) else false %}
+        {% set p0 = (sp[s - 1] if s > 0 and sp[s - 1] is not none else state_attr(sm, 'soc_start')) | float(soc_nu) %}{% set p0 = soc_nu if isnu else p0 | round(0) | int %}
+        {% set p1 = sp[e - 1] | float(0) | round(0) | int %}
+        {# Het waarom #}
+        {% set wy = namespace(t=[]) %}
+        {% if g_net.v > 0.05 %}{% set kost = g_net.p / g_net.v / (eta_l * eta_o) + wear %}{% set wy.t = wy.t + ['Laadt ' ~ kwh(g_net.v) ~ ' uit het net voor gemiddeld <b>' ~ eur(g_net.p / g_net.v) ~ '</b>. Met laad- en ontlaadverlies en slijtage kost elke kWh die er later weer uitkomt ' ~ eur(kost) ~ '.'] %}{% endif %}
+        {% if g_zon.v > 0.05 %}{% set wy.t = wy.t + ['Slaat ' ~ kwh(g_zon.v) ~ ' zonne-overschot op in plaats van het terug te leveren.'] %}{% endif %}
+        {% if u.ac > 0.05 %}{% set ue = uit_ev | map(attribute='dst') | list %}{% set wy.t = wy.t + ['Die energie gaat ' ~ periode(ue | min, ue | max) ~ ' naar ' ~ ('het net' if (uit_ev | selectattr('k', 'eq', 'h') | list | length) == 0 else ('het huis en het net' if (uit_ev | selectattr('k', 'eq', 'x') | list | length) > 0 else 'het huis')) ~ ' (' ~ kwh(u.ac) ~ ', waard gemiddeld ' ~ eur(u.v / u.ac) ~ ') en levert zo <b>ca. ' ~ eur(u.v - u.c) ~ '</b> op.'] %}{% endif %}
+        {% if rest > 0.05 %}{% set wy.t = wy.t + ['Ca. ' ~ kwh(rest) ~ ' blijft na deze planning in de batterij, voor de dag erna.'] %}{% endif %}
+        {% if g_h.v + g_x.v > 0.05 %}
+        {% if g_x.v > 0.05 %}{% set wy.t = wy.t + ['Levert ' ~ kwh(g_x.v) ~ ' terug aan het net voor gemiddeld <b>' ~ eur(g_x.p / g_x.v) ~ '</b>' ~ ((' en ' ~ kwh(g_h.v) ~ ' aan het huis') if g_h.v > 0.05 else '') ~ '.'] %}{% else %}{% set wy.t = wy.t + ['Levert ' ~ kwh(g_h.v) ~ ' aan het huis, waar stroom nu gemiddeld <b>' ~ eur(w.v / w.ac if w.ac > 0 else pi_gem) ~ '</b> kost.'] %}{% endif %}
+        {% if w.kac > 0.05 %}{% set src = in_ev | rejectattr('c', 'none') | map(attribute='src') | list %}{% set wy.t = wy.t + ['Die energie is geladen ' ~ periode(src | min, src | max) ~ ' voor ' ~ eur(w.kc / w.kac) ~ ' per kWh; opbrengst <b>ca. ' ~ eur(w.kv - w.kc) ~ '</b>' ~ (' (de rest zat er al in)' if w.ac - w.kac > 0.05 else '') ~ '.'] %}{% elif w.ac > 0.05 %}{% set wy.t = wy.t + ['Die energie zit nu al in de batterij.'] %}{% endif %}
+        {% endif %}
+        {% if blk.m == 'H' and l.ac > 0.05 %}{% set le = later_ev | map(attribute='dst') | list %}{% set wy.t = wy.t + ['Ontlaadt nu niet: stroom kost nu gemiddeld ' ~ eur(pi_gem) ~ ', de batterij wordt bewaard voor ' ~ periode(le | min, le | max) ~ ' (gemiddeld <b>' ~ eur(l.v / l.ac) ~ '</b>).'] %}{% endif %}
+        {% set vb = ns.blocks[loop.index0 + 1] if loop.index0 + 1 < (ns.blocks | length) else none %}{% if blk.m == 'H' and g_net.v <= 0.05 and vb and vb.m == 'C' and vb.s == e %}{% set vp = namespace(v=0) %}{% for t in range(vb.s, vb.e) %}{% set vp.v = vp.v + pi[t] %}{% endfor %}{% set vg = vp.v / (vb.e - vb.s) %}{% if vg < pi_gem %}{% set wy.t = wy.t + [('Het laden gaat ' ~ periode(vb.s, vb.e - 1) ~ ' verder, dan is het goedkoper (gemiddeld <b>' ~ eur(vg) ~ '</b>).') if l.ac > 0.05 else ('Laden pauzeert: stroom kost nu gemiddeld ' ~ eur(pi_gem) ~ ', het laden gaat verder ' ~ periode(vb.s, vb.e - 1) ~ ' voor gemiddeld <b>' ~ eur(vg) ~ '</b>.')] %}{% endif %}{% endif %}{% if blk.m == 'O' and p1 > minsoc + 1 %}{% set wy.t = wy.t + ['Zonne-overschot gaat naar het net: de batterij heeft die ruimte later beter nodig.'] %}{% endif %}
+        {% if not wy.t %}{% if blk.m == 'N' and p1 <= minsoc + 1 %}{% set wy.t = ['De batterij zit op het minimum en wacht op zon of een goedkoper moment om te laden.'] %}{% elif blk.m == 'O' %}{% set wy.t = ['De batterij zit op het minimum; er is in deze periode niets te ontladen.'] %}{% elif blk.m == 'N' %}{% set wy.t = ['Volgt het verbruik en het zonne-overschot; er is in deze periode weinig te doen.'] %}{% else %}{% set wy.t = ['Er gaat in deze periode weinig energie in of uit de batterij.'] %}{% endif %}{% endif %}
+        {% set det = ((([pin, prk] | min) if inr else pin) | int ~ ' W') if blk.m == 'C' else (('max. ' ~ ((([pout, prk] | min) if inr else pout) | int) ~ ' W') if blk.m == 'X' else '') %}
+        <blockquote><font color="{{ x[0] }}"><ha-icon icon="{{ x[1] }}"></ha-icon></font> {% set eo = (b - 1) | timestamp_custom('%Y-%m-%d') != a | timestamp_custom('%Y-%m-%d') %}{% set be = b | timestamp_custom('%H:%M') %}<b>{{ a | timestamp_custom('%H:%M') }} – {{ ('morgen ' ~ be) if eo else be }}</b> <small>{{ duur(b - a) }}</small>{% if isnu %} <mark>nu</mark>{% endif %}<br><b>{{ x[2] }}</b>{% if det %} <small>· {{ det }}</small>{% endif %}{% if x[3] != x[2] %} <small>· modus {{ x[3] }}</small>{% endif %}<br>{{ bar(p1) }} <small>{{ p0 }}% → <b>{{ p1 }}%</b></small><br><small>{{ wy.t | join(' ') }}</small></blockquote>
         {% endfor %}
-        {% endfor %}
-
-        🔵 laden van het net · 🟠 alleen laden · 🔴 terugleveren · 🟤 alleen ontladen · 🟢 nul op de meter. De verwachte batterijstand is een schatting op basis van de zonvoorspelling en het verbruiksprofiel.
+        <small>Bedragen zijn schattingen uit de planning, met de zonvoorspelling en het verbruiksprofiel. Wat het eerst geladen is, gaat er het eerst weer uit.</small>
       grid_options:
         columns: full
       type: markdown
@@ -2026,8 +2152,38 @@ views:
     - heading: 'Verwacht: rest van vandaag en morgen'
       icon: mdi:crystal-ball
       type: heading
-    - content: |-
+    - card_mod:
+        style:
+          ha-markdown$: |
+            section { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 4px 0 10px; }
+            article { background: rgba(127,127,127,0.12); border-radius: 12px; padding: 12px 14px; }
+            article dl { margin: 0; }
+            article dt { font-size: 0.85em; opacity: 0.8; }
+            article dd { margin: 2px 0 0; font-size: 1.6em; font-weight: 500; }
+            article small { opacity: 0.7; }
+            ins { text-decoration: none; color: var(--success-color, #43a047); }
+            del { text-decoration: none; color: var(--error-color, #db4437); }
+            figure { margin: 10px 0; background: rgba(127,127,127,0.06); border: 1px solid rgba(127,127,127,0.25); border-radius: 12px; padding: 10px 12px; overflow-x: auto; }
+            figcaption { font-weight: 500; margin-bottom: 4px; }
+            figure table { width: 100%; border-collapse: collapse; border: none; }
+            figure th, figure td { border: none; border-bottom: 1px solid rgba(127,127,127,0.18); padding: 7px 8px; text-align: right; white-space: nowrap; }
+            figure tr > :first-child { text-align: left; white-space: normal; }
+            figure thead th { font-weight: 400; opacity: 0.75; }
+            figure tbody th { font-weight: 600; }
+            figure tbody tr:last-child > * { border-bottom: none; }
+            figure ha-icon { --mdc-icon-size: 18px; vertical-align: -3px; margin-right: 4px; }
+            details { border: 1px solid rgba(127,127,127,0.25); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+            details > summary { cursor: pointer; font-weight: 500; }
+            details[open] > summary { margin-bottom: 8px; }
+            details table { width: 100%; border-collapse: collapse; border: none; }
+            details th, details td { border: none; border-bottom: 1px solid rgba(127,127,127,0.18); padding: 7px 8px; white-space: nowrap; }
+            details tr > :first-child { white-space: normal; }
+            details thead th { font-weight: 400; opacity: 0.75; }
+            details tbody tr:last-child > * { border-bottom: none; }
+            details h4 { margin: 14px 0 4px; }
+      content: |-
         {% macro eur(x) %}{% set v = x if (x | abs) >= 0.005 else 0 %}{{ ('−' if v < 0 else '') ~ '€ ' ~ ('%.2f' | format(v | abs)) | replace('.', ',') }}{% endmacro %}
+        {% macro ceur(x) %}{% set v = x if (x | abs) >= 0.005 else 0 %}{% if v > 0 %}<ins>{{ eur(v) }}</ins>{% elif v < 0 %}<del>{{ eur(v) }}</del>{% else %}{{ eur(v) }}{% endif %}{% endmacro %}
         {% macro kwh(x) %}{{ '' if x is none else ('%.1f' | format(x)) | replace('.', ',') | replace('-', '−') }}{% endmacro %}
         {% macro avg(x, k) %}{{ ('€ ' ~ ('%.3f' | format(x / k)) | replace('.', ',')) if k > 0.05 else '–' }}{% endmacro %}
         {% macro row(lbl, m1, k0, e0, k1, e1, b=false) %}| {{ lbl }} | {{ kwh(k0) }} | {{ ('**' ~ eur(e0) ~ '**') if b else eur(e0) }} | {% if m1 %}{{ kwh(k1) }} | {{ ('**' ~ eur(e1) ~ '**') if b else eur(e1) }}{% else %} | –{% endif %} |{% endmacro %}
@@ -2079,7 +2235,10 @@ views:
         {% set dv0 = db0 * (r0[19] / r0[6]) if r0[6] > 0 else 0 %}{% set dv1 = db1 * (r1[19] / r1[6]) if r1[6] > 0 else 0 %}
         {% set n0 = r0[12] + r0[14] - r0[8] - r0[10] + dv0 %}{% set n1 = r1[12] + r1[14] - r1[8] - r1[10] + dv1 %}
         {% set k0 = r0[4] - r0[5] - (r0[1] - r0[3]) %}{% set k1 = r1[4] - r1[5] - (r1[1] - r1[3]) %}
-        <ha-alert alert-type="info" title="Verwacht netto resultaat batterij">Rest van vandaag <b>{{ eur(n0) }}</b> · morgen {% if m1 %}<b>{{ eur(n1) }}</b>{% else %}nog niet bekend (prijzen komen meestal in de loop van de middag){% endif %}</ha-alert>
+        <section><article><dl><dt>Batterij levert op</dt><dd>{{ ceur(n0) }}</dd></dl><small>rest van vandaag</small></article><article><dl><dt>Morgen</dt><dd>{% if m1 %}{{ ceur(n1) }}{% else %}–{% endif %}</dd></dl><small>{% if m1 %}netto resultaat batterij{% else %}prijzen komen meestal in de loop van de middag{% endif %}</small></article><article><dl><dt>Energierekening</dt><dd>{{ eur(r0[1] - r0[3]) }}</dd></dl><small>rest van vandaag · zonder batterij {{ eur(r0[4] - r0[5]) }}</small></article></section>
+        <figure><figcaption>Samenvatting</figcaption><table><thead><tr><th></th><th>Vandaag (rest)</th><th>Morgen</th></tr></thead><tbody><tr><td><font color="#378ADD"><ha-icon icon="mdi:battery-arrow-up"></ha-icon></font> Laden</td><td>{{ ceur(-r0[8] - r0[10]) }}</td><td>{{ ceur(-r1[8] - r1[10]) if m1 else '–' }}</td></tr><tr><td><font color="#5DCAA5"><ha-icon icon="mdi:battery-arrow-down"></ha-icon></font> Ontladen</td><td>{{ ceur(r0[12] + r0[14]) }}</td><td>{{ ceur(r1[12] + r1[14]) if m1 else '–' }}</td></tr><tr><td><font color="#7F77DD"><ha-icon icon="mdi:battery-sync"></ha-icon></font> Verschil batterij-inhoud</td><td>{{ ceur(dv0) }}</td><td>{{ ceur(dv1) if m1 else '–' }}</td></tr><tr><th>Netto resultaat batterij</th><th>{{ ceur(n0) }}</th><th>{{ ceur(n1) if m1 else '–' }}</th></tr><tr><td><font color="#888780"><ha-icon icon="mdi:receipt-text"></ha-icon></font> Verschil op de energierekening</td><td>{{ ceur(k0) }}</td><td>{{ ceur(k1) if m1 else '–' }}</td></tr></tbody></table></figure>
+
+        <details><summary>Alle posten in kWh en euro</summary>
 
         | | kWh vandaag | € vandaag | kWh morgen | € morgen |
         |:--|--:|--:|--:|--:|
@@ -2105,6 +2264,8 @@ views:
         | Zonder batterij | {{ eur(r0[4] - r0[5]) }} | {{ eur(r1[4] - r1[5]) if m1 else '–' }} |
         | **Verschil door de batterij** | **{{ eur(k0) }}** | {{ ('**' ~ eur(k1) ~ '**') if m1 else '–' }} |
 
+        </details>
+
         <details><summary>Hoe wordt dit berekend?</summary>
 
         Dit is een verwachting op basis van de huidige planning, de zonvoorspelling en het verbruiksprofiel. Bij Vandaag gaat het alleen om de rest van de dag. Negatieve bedragen zijn kosten, positieve bedragen opbrengst.
@@ -2123,9 +2284,116 @@ views:
     - heading: 'Werkelijk: vandaag en de afgelopen 4 dagen'
       icon: mdi:cash-check
       type: heading
-    - content: |-
+    - type: custom:echarts-card
+      header:
+        show: false
+      graph_span: 5d
+      span:
+        end: day
+      height: 260
+      grid_options:
+        columns: full
+        rows: 5
+      yaxis:
+      - id: e
+        decimals: 2
+      echarts_config:
+        legend:
+          show: true
+          bottom: 0
+        grid:
+        - top: 16
+          bottom: 56
+          left: 62
+          right: 20
+          containLabel: false
+          outerBoundsMode: none
+        xAxis:
+        - type: time
+          min: EVAL:()=>new Date().setHours(0,0,0,0)-345600000
+          max: EVAL:()=>new Date().setHours(0,0,0,0)+86400000
+          axisLabel:
+            show: true
+            formatter: '{dd}-{MM}'
+            hideOverlap: true
+            color: '#e8e8e8'
+          axisTick:
+            show: false
+          splitLine:
+            show: false
+        yAxis:
+        - name: ''
+          offset: 0
+          position: left
+          axisLabel:
+            formatter: EVAL:v=>(v<0?'−':'')+'€ '+Math.abs(v).toFixed(2).replace('.',',')
+        tooltip:
+          trigger: axis
+          formatter: 'EVAL:ps=>{const a=[].concat(ps);if(!a.length)return '''';const d=new Date(a[0].value[0]);const dn=[''zo'',''ma'',''di'',''wo'',''do'',''vr'',''za''];const e=v=>(v<0?''−'':'''')+''€ ''+Math.abs(v).toFixed(2).replace(''.'','','');return ''<b>''+dn[d.getDay()]+'' ''+String(d.getDate()).padStart(2,''0'')+''-''+String(d.getMonth()+1).padStart(2,''0'')+''</b><br>''+a.map(p=>p.marker+p.seriesName+'': <b>''+e(p.value[1])+''</b>'').join(''<br>'');}'
+      series:
+      - entity: input_text.strategie_werkelijk_vandaag
+        name: Netto resultaat batterij
+        type: column
+        yaxis_id: e
+        extend_to: false
+        data_generator: const rd=e=>((hass.states[e]||{}).state||'').split(';');const out=[];const v=rd('input_text.strategie_werkelijk_vandaag');const nu=new Date();const td=nu.getFullYear()+'-'+String(nu.getMonth()+1).padStart(2,'0')+'-'+String(nu.getDate()).padStart(2,'0');const rows=[];if(v.length===3&&v[0]===td)rows.push([v[0],v[2]]);for(const i of [1,2,3,4]){const q=rd('input_text.strategie_werkelijk_dag_'+i);if(q.length===2)rows.push([q[0],q[1]]);}rows.forEach(r=>{const c=r[1].split(',').map(x=>parseFloat(x)||0);const n=c[5]+c[7]-c[1]-c[3];out.push([new Date(r[0]+'T12:00:00').getTime(),Math.round(n*100)/100]);});return out.sort((a,b)=>a[0]-b[0]);
+        echarts_config:
+          barWidth: 25%
+          itemStyle:
+            color: EVAL:p=>(p.value[1]>=0?'#5DCAA5':'#E24B4A')
+            borderRadius: 3
+          tooltip:
+            valueFormatter: EVAL:v=>v==null?'-':(v<0?'−':'')+'€ '+Math.abs(v).toFixed(2).replace('.',',')
+          barGap: 10%
+        color: '#5DCAA5'
+      - entity: input_text.strategie_werkelijk_vandaag
+        name: Energierekening
+        type: column
+        yaxis_id: e
+        extend_to: false
+        color: '#888780'
+        data_generator: const rd=e=>((hass.states[e]||{}).state||'').split(';');const out=[];const v=rd('input_text.strategie_werkelijk_vandaag');const nu=new Date();const td=nu.getFullYear()+'-'+String(nu.getMonth()+1).padStart(2,'0')+'-'+String(nu.getDate()).padStart(2,'0');const rows=[];if(v.length===3&&v[0]===td)rows.push([v[0],v[2]]);for(const i of [1,2,3,4]){const q=rd('input_text.strategie_werkelijk_dag_'+i);if(q.length===2)rows.push([q[0],q[1]]);}rows.forEach(r=>{const c=r[1].split(',').map(x=>parseFloat(x)||0);const n=c[8];out.push([new Date(r[0]+'T12:00:00').getTime(),Math.round(n*100)/100]);});return out.sort((a,b)=>a[0]-b[0]);
+        echarts_config:
+          barWidth: 25%
+          itemStyle:
+            borderRadius: 3
+            opacity: 0.8
+          tooltip:
+            valueFormatter: EVAL:v=>v==null?'-':(v<0?'−':'')+'€ '+Math.abs(v).toFixed(2).replace('.',',')
+          barGap: 10%
+    - card_mod:
+        style:
+          ha-markdown$: |
+            section { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 4px 0 10px; }
+            article { background: rgba(127,127,127,0.12); border-radius: 12px; padding: 12px 14px; }
+            article dl { margin: 0; }
+            article dt { font-size: 0.85em; opacity: 0.8; }
+            article dd { margin: 2px 0 0; font-size: 1.6em; font-weight: 500; }
+            article small { opacity: 0.7; }
+            ins { text-decoration: none; color: var(--success-color, #43a047); }
+            del { text-decoration: none; color: var(--error-color, #db4437); }
+            figure { margin: 10px 0; background: rgba(127,127,127,0.06); border: 1px solid rgba(127,127,127,0.25); border-radius: 12px; padding: 10px 12px; overflow-x: auto; }
+            figcaption { font-weight: 500; margin-bottom: 4px; }
+            figure table { width: 100%; border-collapse: collapse; border: none; }
+            figure th, figure td { border: none; border-bottom: 1px solid rgba(127,127,127,0.18); padding: 7px 8px; text-align: right; white-space: nowrap; }
+            figure tr > :first-child { text-align: left; white-space: normal; }
+            figure thead th { font-weight: 400; opacity: 0.75; }
+            figure tbody th { font-weight: 600; }
+            figure tbody tr:last-child > * { border-bottom: none; }
+            figure ha-icon { --mdc-icon-size: 18px; vertical-align: -3px; margin-right: 4px; }
+            details { border: 1px solid rgba(127,127,127,0.25); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+            details > summary { cursor: pointer; font-weight: 500; }
+            details[open] > summary { margin-bottom: 8px; }
+            details table { width: 100%; border-collapse: collapse; border: none; }
+            details th, details td { border: none; border-bottom: 1px solid rgba(127,127,127,0.18); padding: 7px 8px; white-space: nowrap; }
+            details tr > :first-child { white-space: normal; }
+            details thead th { font-weight: 400; opacity: 0.75; }
+            details tbody tr:last-child > * { border-bottom: none; }
+            details h4 { margin: 14px 0 4px; }
+      content: |-
         {% if states['automation.zendure_strategie_werkelijke_kosten_bijhouden'] is not none and not is_state('automation.zendure_strategie_werkelijke_kosten_bijhouden', 'on') %}<ha-alert alert-type="warning" title="Niet bijgewerkt">De automatisering Kosten bijhouden staat uit. De cijfers hieronder worden niet meer bijgewerkt. Zet de automatisering aan om verder te tellen.</ha-alert>
         {% endif %}{% if states['automation.zendure_strategie_werkelijke_kosten_bijhouden'] is none %}De werkelijke kosten worden niet bijgehouden. Wil je dit overzicht, voeg dan automatisering_kosten_bijhouden.yaml toe (optioneel).{% else %}{% macro eur(x) %}{% set v = x if (x | abs) >= 0.005 else 0 %}{{ ('−' if v < 0 else '') ~ '€ ' ~ ('%.2f' | format(v | abs)) | replace('.', ',') }}{% endmacro %}
+        {% macro ceur(x) %}{% set v = x if (x | abs) >= 0.005 else 0 %}{% if v > 0 %}<ins>{{ eur(v) }}</ins>{% elif v < 0 %}<del>{{ eur(v) }}</del>{% else %}{{ eur(v) }}{% endif %}{% endmacro %}
         {% macro kwh(x) %}{{ ('%.1f' | format(x)) | replace('.', ',') }}{% endmacro %}
         {% macro avg(x, k) %}{{ ('€ ' ~ ('%.3f' | format(x / k)) | replace('.', ',')) if k > 0.05 else '–' }}{% endmacro %}
         {% set dn = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'] %}
@@ -2140,9 +2408,11 @@ views:
         {% set nd = ns.cols | length %}
         {% set netto = t.v[5] + t.v[7] - t.v[1] - t.v[3] %}
         {% set bespaard = t.v[9] - t.v[8] %}
-        <ha-alert alert-type="{{ 'success' if netto >= 0 else 'warning' }}" title="Netto resultaat batterij: {{ eur(netto) }} over {{ nd }} {{ 'dag' if nd == 1 else 'dagen' }}">Gemiddeld {{ eur(netto / nd) }} per dag. Je energierekening was in deze periode {{ eur(bespaard | abs) }} {{ 'lager' if bespaard >= 0 else 'hoger' }} dan zonder batterij. Energie die nog in de batterij zit, telt hier niet mee.</ha-alert>
+        <section><article><dl><dt>Netto resultaat batterij</dt><dd>{{ ceur(netto) }}</dd></dl><small>over {{ nd }} {{ 'dag' if nd == 1 else 'dagen' }}</small></article><article><dl><dt>Gemiddeld per dag</dt><dd>{{ ceur(netto / nd) }}</dd></dl><small>netto resultaat batterij</small></article><article><dl><dt>Energierekening</dt><dd>{{ eur(t.v[8]) }}</dd></dl><small>zonder batterij {{ eur(t.v[9]) }} · {{ eur(bespaard | abs) }} {{ 'lager' if bespaard >= 0 else 'hoger' }}</small></article></section>
+        <small>Energie die nog in de batterij zit, telt hier niet mee.</small>
+        <figure><figcaption>Samenvatting per dag</figcaption><table><thead><tr><th></th>{% for h in heads %}<th>{{ h | replace('**', '') }}</th>{% endfor %}</tr></thead><tbody><tr><td><font color="#378ADD"><ha-icon icon="mdi:battery-arrow-up"></ha-icon></font> Laden</td>{% for r in cols %}<td>{{ ceur(-r[1] - r[3]) }}</td>{% endfor %}</tr><tr><td><font color="#5DCAA5"><ha-icon icon="mdi:battery-arrow-down"></ha-icon></font> Ontladen</td>{% for r in cols %}<td>{{ ceur(r[5] + r[7]) }}</td>{% endfor %}</tr><tr><th>Netto resultaat batterij</th>{% for r in cols %}<th>{{ ceur(r[5] + r[7] - r[1] - r[3]) }}</th>{% endfor %}</tr><tr><td><font color="#888780"><ha-icon icon="mdi:receipt"></ha-icon></font> Energierekening</td>{% for r in cols %}<td>{{ eur(r[8]) }}</td>{% endfor %}</tr><tr><td><font color="#888780"><ha-icon icon="mdi:receipt-text"></ha-icon></font> Verschil op de energierekening</td>{% for r in cols %}<td>{{ ceur(r[9] - r[8]) }}</td>{% endfor %}</tr></tbody></table></figure>
 
-        #### In euro
+        <details><summary>Details in euro</summary>
 
         | | {{ heads | join(' | ') }} |
         |:--|{{ '--:|' * (cols | length) }}
@@ -2162,7 +2432,9 @@ views:
         | Verbruik uit het net in de woning |{% for r in cols %} {{ eur(-r[11]) }} |{% endfor %}
         | Teruglevering direct van de zonnepanelen |{% for r in cols %} {{ eur(r[13]) }} |{% endfor %}
 
-        #### In kWh
+        </details>
+
+        <details><summary>Details in kWh en gemiddelde prijzen</summary>
 
         | | {{ heads | join(' | ') }} |
         |:--|{{ '--:|' * (cols | length) }}
@@ -2174,6 +2446,8 @@ views:
         | Teruglevering direct van de zonnepanelen |{% for r in cols %} {{ kwh(r[12]) }} |{% endfor %}
         | Gem. prijs per kWh laden |{% for r in cols %} {{ avg(r[1] + r[3], r[0] + r[2]) }} |{% endfor %}
         | Gem. waarde per kWh ontladen |{% for r in cols %} {{ avg(r[5] + r[7], r[4] + r[6]) }} |{% endfor %}
+
+        </details>
 
         <details><summary>Hoe wordt dit berekend?</summary>
 

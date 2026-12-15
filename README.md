@@ -50,6 +50,7 @@ Het dashboard is nodig omdat je daar de instellingen invult en het blok Controle
   - Een meterstand van de zonne-opbrengst.
   - De integratie **Zon** (`sun.sun`), alleen nodig als je de zonbonus aanzet.
 - **echarts-card** (HACS of Marketplace, `tvcsantos/echarts-card`), voor de grafiek op het dashboard.
+- **card-mod** (HACS of Marketplace, `thomasloven/lovelace-card-mod`), voor de opmaak van *Planning in tijden* op het dashboard.
 
 ---
 
