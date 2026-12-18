@@ -49,7 +49,7 @@ Het dashboard is nodig omdat je daar de instellingen invult en het blok Controle
   - Solcast, voor de zonvoorspelling. Gebruikt het attribuut `detailedForecast`.
   - Een meterstand van de zonne-opbrengst.
   - De integratie **Zon** (`sun.sun`), alleen nodig als je de zonbonus aanzet.
-- **echarts-card** (HACS of Marketplace, `tvcsantos/echarts-card`), voor de grafiek op het dashboard.
+- **echarts-card** versie 4 of nieuwer (HACS of Marketplace, `tvcsantos/echarts-card`), voor de grafieken op het dashboard.
 - **card-mod** (HACS of Marketplace, `thomasloven/lovelace-card-mod`), voor de opmaak van *Planning in tijden* en het tabblad Kosten op het dashboard. Ontbreekt die opmaak soms na het laden (doorgestreepte bedragen, "nu" in felgeel), laad card-mod dan ook via `frontend:` → `extra_module_url:` in `configuration.yaml` en herstart Home Assistant. Gebruik precies het adres dat bij *Instellingen → Dashboards → Bronnen* staat en pas het aan na elke update van card-mod.
 - Optioneel: **EpexPredictor** (HACS of Marketplace, `b3nn0/EpexPredictor`), voor de grafiek *Prijsverwachting komende 5 dagen*. Kies de openbare server, regio **NL**, en zet opslag en belasting op 0: het dashboard rekent met je eigen instellingen. Zonder deze integratie blijft de grafiek verborgen. De planner gebruikt de verwachting niet.
 

@@ -6,6 +6,7 @@ Alle wijzigingen aan de batterijstrategie. Het versienummer staat in het bestand
 
 - Dashboard: nieuwe grafiek *Prijsverwachting komende 5 dagen* met de verwachte inkoop- en terugleverprijs en per dag de laagste en hoogste inkoopprijs, berekend met dezelfde opslag, belasting, btw en vergoedingen als het plan. Alleen zichtbaar als de integratie EpexPredictor (regio NL) aanwezig is en gegevens heeft. De planner gebruikt deze verwachting niet.
 - Dashboard: de grafieken gebruiken vast de stijl *classic* van echarts-card. Vanaf versie 4 van die kaart is de standaardstijl anders, waardoor de legenda verdween en de strook met de modus vervaagde.
+- Dashboard: de code in de grafieken gebruikt de nieuwe schrijfwijze van echarts-card (`[[[ return ...; ]]]` in plaats van `EVAL:`). Daarvoor is **echarts-card versie 4 of nieuwer** nodig: werk de kaart bij voordat je dit dashboard overneemt.
 
 ## 0.4 — 15 december 2026
 
